@@ -87,3 +87,32 @@ describe('Dauerformatierung', () => {
     expect(formatClock(100)).toBe('0:01');
   });
 });
+
+describe('Quelle', () => {
+  const base = { title: 'T', base_servings: 1, ingredients: [], steps: [{ title: 'x', content: '' }] };
+  it('übernimmt eine vollständige Quelle', () => {
+    const r = validateRecipe({ ...base, source: { name: 'Blog', url: 'https://example.org/r', author: 'A', note: 'weniger Zucker' } });
+    expect(r.recipe?.source).toEqual({ name: 'Blog', url: 'https://example.org/r', author: 'A', note: 'weniger Zucker' });
+  });
+  it('versteht eine URL als Text', () => {
+    expect(validateRecipe({ ...base, source: 'https://example.org/x' }).recipe?.source).toEqual({ url: 'https://example.org/x' });
+  });
+  it('versteht einen Buchtitel als Text', () => {
+    expect(validateRecipe({ ...base, source: 'Das Brotbackbuch' }).recipe?.source).toEqual({ name: 'Das Brotbackbuch' });
+  });
+  it('verwirft unsichere Links und leere Quellen', () => {
+    expect(validateRecipe({ ...base, source: { name: 'X', url: 'javascript:alert(1)' } }).recipe?.source).toEqual({ name: 'X' });
+    expect(validateRecipe({ ...base, source: {} }).recipe?.source).toBeUndefined();
+  });
+});
+
+describe('Quelle Buch', () => {
+  const base = { title: 'T', base_servings: 1, ingredients: [], steps: [{ title: 'x', content: '' }] };
+  it('übernimmt ISBN und Seite, auch als Zahl', () => {
+    const r = validateRecipe({ ...base, source: { name: 'Brotbuch', author: 'B', isbn: '978-3-8338-1234-5', page: 112 } });
+    expect(r.recipe?.source).toEqual({ name: 'Brotbuch', author: 'B', isbn: '978-3-8338-1234-5', page: '112' });
+  });
+  it('verwirft offensichtlich falsche ISBN', () => {
+    expect(validateRecipe({ ...base, source: { name: 'X', isbn: 'keine' } }).recipe?.source).toEqual({ name: 'X' });
+  });
+});

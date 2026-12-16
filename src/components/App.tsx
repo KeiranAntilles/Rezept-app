@@ -7,6 +7,7 @@ import { RecipeList } from './RecipeList';
 import { RecipeView } from './RecipeView';
 import { ImportView } from './ImportView';
 import { InfoView } from './InfoView';
+import { ScheduleView } from './ScheduleView';
 
 export function App() {
   const r = useStore(route);
@@ -17,6 +18,9 @@ export function App() {
   if (r.name === 'recipe') {
     const recipe = list.find((x) => x.id === r.id);
     page = recipe ? <RecipeView recipe={recipe} /> : <NotFound />;
+  } else if (r.name === 'schedule') {
+    const recipe = list.find((x) => x.id === r.id);
+    page = recipe ? <ScheduleView recipe={recipe} /> : <NotFound />;
   } else if (r.name === 'import') page = <ImportView />;
   else if (r.name === 'info') page = <InfoView />;
   else page = <RecipeList recipes={list} />;

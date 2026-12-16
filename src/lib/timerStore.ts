@@ -8,6 +8,7 @@ import {
   stopRinging,
 } from './alarm';
 import { formatDuration } from './duration';
+import { cancelSystemTimer, scheduleSystemTimer } from './systemTimer';
 
 export const timers = createStore<T.Timer[]>([]);
 /** „Jetzt“ für die Anzeige; wird zweimal pro Sekunde aktualisiert. */
@@ -56,19 +57,28 @@ export function start(args: T.StartArgs) {
     void requestNotificationPermission();
   }
   update((l) => T.startTimer(l, args, Date.now()));
+  const list = timers.get();
+  scheduleSystemTimer(list[list.length - 1]);
 }
 
 export function restart(id: string) {
   void closeTimerNotification(id);
   update((l) => T.restartTimer(l, id, Date.now()));
+  const t = timers.get().find((x) => x.id === id);
+  if (t) {
+    cancelSystemTimer(id);
+    scheduleSystemTimer(t);
+  }
 }
 
 export function addMinute(id: string) {
   update((l) => T.addTime(l, id, 60, Date.now()));
+  // Kurzbefehle würden dafür erneut die App wechseln; native Umsetzungen (Android) können das später nachziehen.
 }
 
 export function remove(id: string) {
   void closeTimerNotification(id);
+  cancelSystemTimer(id);
   update((l) => T.removeTimer(l, id));
 }
 

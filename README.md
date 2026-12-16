@@ -9,11 +9,20 @@ Eine Web-App (PWA), die Rezepte Schritt für Schritt aufbereitet, mit Portionsre
 | Etappe | Inhalt | Status |
 |---|---|---|
 | 1 | Rezeptansicht, Portionsregler, Timer, PWA-Grundgerüst, Rezeptformat | ✅ |
-| 2 | Zeitplan (Start- oder Fertigzeit), Spannen, aktiv/warten, .ics-Export | offen |
+| 2 | Zeitplan (Start- oder Fertigzeit), Spannen, aktiv/warten, .ics-Export | ✅ |
 | 3 | Kochmodus mit großer Schrift, Wischen, Wake Lock, abgehakte Schritte | offen |
 | 4 | Rezeptverwaltung mit Google Drive, Offline-Cache, Import/Export | offen |
 
 Bis Etappe 4 gibt es das Krapfen-Beispiel und Rezepte, die du über „＋“ einfügst. Eingefügte Rezepte bleiben nur auf dem jeweiligen Gerät.
+
+## Zeitplan
+
+Im Rezept auf **🕒 Zeitplan** tippen. Wähle **„Fertig sein um“** oder **„Anfangen um“**, dazu Tag und Uhrzeit.
+
+- **Spannen:** Hat ein Schritt eine Spanne (z. B. Kühlschrankgare 12–18 Std.), erscheinen die Uhrzeiten als Zeitfenster. Bei „Fertig sein um“ werden die Fenster nach vorne breiter: Du siehst, wann du frühestens anfangen kannst (falls alles lange dauert) und wann spätestens (falls alles zügig geht). Bei „Anfangen um“ werden sie nach hinten breiter.
+- **Aktiv und Warten:** Blaue Schritte sind Arbeit, lila Schritte Wartezeit. **„Nur Küchenzeiten“** fasst aufeinanderfolgende Arbeitsschritte zu Blöcken zusammen, damit du siehst, wann du wirklich in der Küche sein musst. 🌙 markiert Zeiten zwischen 22 und 6 Uhr.
+- **Kalender:** 📅 neben einem Schritt exportiert ihn als Kalendereintrag (.ics), der Button unten den ganzen Plan. Aktive Schritte erinnern zum (frühesten) Beginn, Warteschritte zum frühesten Ende der Wartezeit. Die Zeitfenster stehen in der Beschreibung. Auf iPad und Android öffnet sich das Teilen-Menü (dort „Kalender“ wählen) oder direkt der Dialog „Zum Kalender hinzufügen“. Am PC wird die Datei heruntergeladen. Ein Doppelklick fügt sie in Outlook oder den Windows-Kalender ein.
+- Der zuletzt gewählte Plan wird pro Rezept auf dem Gerät gemerkt.
 
 ## Rezeptformat
 
@@ -63,6 +72,23 @@ Auf dem iPad müssen Web-Apps über **Safari** zum Home-Bildschirm hinzugefügt 
 5. Die App ab jetzt immer über das neue Symbol auf dem Home-Bildschirm öffnen, nicht über Safari. Für iPadOS sind das zwei getrennte Apps mit eigenem Speicher.
 6. In der App oben auf **ⓘ** tippen, dann **„Benachrichtigungen erlauben“** und mit **Erlauben** bestätigen. Mit **„Testalarm“** prüfst du Ton und Benachrichtigung.
 
+### iPad: System-Timer über Kurzbefehle (optional)
+
+Eine Web-App darf auf dem iPad im Hintergrund nicht klingeln (siehe unten). Als Umweg kann die App bei jedem Timerstart zusätzlich den Timer der **Uhr-App** stellen, über einen Kurzbefehl. Der klingelt zuverlässig, auch bei gesperrtem iPad.
+
+Einmalig einrichten (die Bezeichnungen können je nach iPadOS-Version leicht abweichen):
+
+1. Die App **Kurzbefehle** öffnen (vorinstalliert, Symbol mit zwei überlappenden Formen; falls gelöscht: kostenlos im App Store).
+2. Oben auf **＋** tippen, um einen neuen Kurzbefehl anzulegen.
+3. Oben auf den Namen tippen → **Umbenennen** → `Rezept-Timer` eingeben. Genau diesen Namen erwartet die App, Groß- und Kleinschreibung zählen.
+4. Unten bzw. rechts in der Suche **„Timer starten“** eingeben und die Aktion (Uhr-Symbol) antippen.
+5. In der Aktion auf die blaue Dauer tippen und als Variable **„Kurzbefehleingabe“** wählen. Dann auf die Einheit (**Minuten**) tippen und **Sekunden** wählen.
+6. Falls die Aktion fragt, welche Eingabe der Kurzbefehl empfängt: **Text** muss erlaubt sein.
+7. Mit **Fertig** speichern.
+8. In der Rezepte-App oben auf **ⓘ** tippen, **„System-Timer über Kurzbefehle stellen“** einschalten und **„Kurzbefehl testen (10 Sek.)“** tippen. Beim ersten Mal fragt iPadOS, ob die App Kurzbefehle öffnen darf: **Öffnen** bzw. **Erlauben**.
+
+Danach wechselt das iPad bei jedem Timerstart kurz in die Kurzbefehle-App und stellt den Uhr-Timer. Wechsle dann zurück in die Rezepte-App, z. B. mit dem Link oben links oder der App-Übersicht. Der Timer in der Rezepte-App läuft parallel weiter. Seit iPadOS 17 kann die Uhr-App mehrere Timer gleichzeitig führen.
+
 Gut zu wissen auf dem iPad:
 
 - **Ton:** Der Alarmton folgt der Medienlautstärke. Ist sie ganz leise, hörst du nichts. Er spielt erst, nachdem du einmal in die App getippt hast.
@@ -93,7 +119,7 @@ Für Alarme, während die App **nicht** im Vordergrund ist, gibt es harte Grenze
 Darum:
 
 - **Beim aktiven Kochen** die App offen lassen. Ab Etappe 3 hält der Kochmodus den Bildschirm an.
-- **Für lange Wartezeiten** (Kühlschrankgare, Stockgare) ab Etappe 2 den Schritt als Kalendereintrag (.ics) exportieren. Der Kalender erinnert zuverlässig, auch wenn die App zu ist.
+- **Für lange Wartezeiten** (Kühlschrankgare, Stockgare) den Schritt im Zeitplan als Kalendereintrag (.ics) exportieren. Der Kalender erinnert zuverlässig, auch wenn die App zu ist.
 
 ## Google Drive einrichten
 
