@@ -36,7 +36,7 @@ export function InfoView() {
         <li><strong>Android, App im Hintergrund:</strong> Chrome bremst die App. Der Alarm kommt meist trotzdem, eventuell bis zu einer Minute später. Bei langer Bildschirmsperre ist er nicht garantiert.</li>
         <li><strong>iPad, App im Hintergrund:</strong> iPadOS hält die App an. Ton und Benachrichtigung kommen erst, wenn du die App wieder öffnest.</li>
         <li><strong>Immer:</strong> Die Timer speichern ihre Endzeit. Nach Neuladen oder Rückkehr stimmt die Restzeit, und abgelaufene Timer klingeln sofort.</li>
-        <li><strong>Für lange Wartezeiten</strong> (z. B. Kühlschrankgare) ist ein Kalendereintrag der zuverlässigere Wecker. Der kommt mit dem Zeitplan in Etappe 2.</li>
+        <li><strong>Für lange Wartezeiten</strong> (z. B. Kühlschrankgare) ist ein Kalendereintrag der zuverlässigere Wecker: im Zeitplan auf 📅 tippen.</li>
       </ul>
     </section>
   );

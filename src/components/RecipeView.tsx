@@ -5,6 +5,7 @@ import { loadServings, saveServings } from '../data/recipes';
 import { formatDurationRange } from '../lib/duration';
 import { totalDuration } from '../lib/recipeStats';
 import { StepCard } from './StepCard';
+import { href } from '../lib/router';
 
 export function RecipeView({ recipe }: { recipe: Recipe }) {
   const [servings, setServings] = useState(() => loadServings(recipe));
@@ -23,6 +24,11 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
       <h1>{recipe.title}</h1>
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
+      {total.min > 0 && (
+        <div class="step-actions">
+          <a class="btn" href={href.schedule(recipe.id)}>🕒 Zeitplan</a>
+        </div>
+      )}
 
       <section class="card">
         <div class="servings">

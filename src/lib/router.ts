@@ -3,11 +3,13 @@ import { createStore } from './store';
 export type Route =
   | { name: 'list' }
   | { name: 'recipe'; id: string }
+  | { name: 'schedule'; id: string }
   | { name: 'import' }
   | { name: 'info' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'rezept' && parts[1] && parts[2] === 'zeitplan') return { name: 'schedule', id: parts[1] };
   if (parts[0] === 'rezept' && parts[1]) return { name: 'recipe', id: parts[1] };
   if (parts[0] === 'import') return { name: 'import' };
   if (parts[0] === 'info') return { name: 'info' };
@@ -25,6 +27,7 @@ if (typeof window !== 'undefined') {
 export const href = {
   list: () => '#/',
   recipe: (id: string) => `#/rezept/${encodeURIComponent(id)}`,
+  schedule: (id: string) => `#/rezept/${encodeURIComponent(id)}/zeitplan`,
   import: () => '#/import',
   info: () => '#/info',
 };
