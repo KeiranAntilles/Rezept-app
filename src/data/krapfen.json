@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "krapfen-kuehlschrankgare",
+  "title": "Krapfen mit Kühlschrankgare",
+  "description": "Flaumige Krapfen mit Marillenmarmelade. Der Teig reift über Nacht im Kühlschrank, dadurch lässt sich das Backen gut auf den nächsten Tag legen.",
+  "base_servings": 14,
+  "servings_unit": "Stück",
+  "tags": ["Hefeteig", "Frittiert", "Fasching"],
+  "ingredients": [
+    { "id": "0001", "name": "Weizenmehl Type 550", "amount": 500, "unit": "g", "group": "Teig" },
+    { "id": "0002", "name": "Vollmilch", "amount": 180, "unit": "g", "note": "kalt", "group": "Teig" },
+    { "id": "0003", "name": "Eigelb", "amount": 100, "unit": "g", "group": "Teig" },
+    { "id": "0004", "name": "Butter", "amount": 90, "unit": "g", "note": "weich", "group": "Teig" },
+    { "id": "0005", "name": "Zucker", "amount": 60, "unit": "g", "group": "Teig" },
+    { "id": "0006", "name": "Frischhefe", "amount": 10, "unit": "g", "group": "Teig" },
+    { "id": "0007", "name": "Rum", "amount": 35, "unit": "g", "group": "Teig" },
+    { "id": "0008", "name": "Salz", "amount": 6, "unit": "g", "group": "Teig" },
+    { "id": "0009", "name": "Vanillezucker", "amount": 1, "unit": "Päckchen", "group": "Teig" },
+    { "id": "0010", "name": "Sonnenblumenöl", "amount": 1.5, "unit": "l", "note": "zum Frittieren", "scalable": false, "group": "Zum Backen" },
+    { "id": "0011", "name": "Marillenmarmelade", "amount": 270, "unit": "g", "group": "Zum Füllen" },
+    { "id": "0012", "name": "Puderzucker", "amount": 3, "unit": "EL", "group": "Zum Füllen" }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Langsam kneten",
+      "content": "{0001}, {0002}, {0003}, {0005}, {0006}, {0007}, {0008} und {0009} in die Rührschüssel der Küchenmaschine geben und 6 Minuten auf Stufe min kneten.",
+      "duration_min": 360,
+      "type": "aktiv"
+    },
+    {
+      "id": "s2",
+      "title": "Schnell kneten",
+      "content": "{0004} in Stücken zugeben und 6–8 Minuten auf Stufe 2 kneten, bis sich der Teig vom Schüsselrand löst und glatt und elastisch ist.",
+      "duration_min": 360,
+      "duration_max": 480,
+      "type": "aktiv"
+    },
+    {
+      "id": "s3",
+      "title": "Anspringen lassen",
+      "content": "Teig abgedeckt 30 Minuten bei Raumtemperatur stehen lassen, damit die Hefe anspringt.",
+      "duration_min": 1800,
+      "type": "warten"
+    },
+    {
+      "id": "s4",
+      "title": "Kühlschrankgare",
+      "content": "Teig in eine luftdicht verschlossene Dose geben und 12–18 Stunden im Kühlschrank gehen lassen.",
+      "duration_min": 43200,
+      "duration_max": 64800,
+      "type": "warten"
+    },
+    {
+      "id": "s5",
+      "title": "Teilen und rund schleifen",
+      "content": "Teig in {~14 Stück} à 70 g teilen und auf der unbemehlten Arbeitsfläche straff rund schleifen. Mit etwas Abstand auf ein bemehltes Tuch oder Backpapier setzen und abdecken.",
+      "duration_min": 900,
+      "type": "aktiv"
+    },
+    {
+      "id": "s6",
+      "title": "Zweite Gare",
+      "content": "Teiglinge abgedeckt 2–2½ Stunden bei Raumtemperatur gehen lassen, bis sie deutlich aufgegangen sind und auf leichten Fingerdruck langsam zurückfedern.",
+      "duration_min": 7200,
+      "duration_max": 9000,
+      "type": "warten"
+    },
+    {
+      "id": "s7",
+      "title": "Öl erhitzen",
+      "content": "{0010} in einem breiten Topf auf 162 °C erhitzen. Die Temperatur mit einem Thermometer prüfen.",
+      "duration_min": 900,
+      "type": "aktiv"
+    },
+    {
+      "id": "s8",
+      "title": "Erste Seite backen",
+      "content": "Krapfen mit der Oberseite nach unten ins Öl legen und mit Deckel 4½ Minuten backen.",
+      "duration_min": 270,
+      "type": "aktiv",
+      "repeat": 3
+    },
+    {
+      "id": "s9",
+      "title": "Wenden und fertig backen",
+      "content": "Krapfen wenden und ohne Deckel weitere 4 Minuten backen, bis auch die zweite Seite goldbraun ist.",
+      "duration_min": 240,
+      "type": "aktiv",
+      "repeat": 3
+    },
+    {
+      "id": "s10",
+      "title": "Füllen und bestäuben",
+      "content": "Krapfen auf Küchenpapier abtropfen und etwas abkühlen lassen. Mit {0011} füllen (ca. 20 g pro Stück) und mit {0012} bestäuben.",
+      "duration_min": 900,
+      "type": "aktiv"
+    }
+  ],
+  "notes": [
+    "Die Teigtemperatur nach dem Kneten sollte etwa 24 °C betragen. Darum kalte Milch verwenden.",
+    "Frittiert wird in Ladungen (bei einem breiten Topf etwa 5 Stück). Die Schritte „Erste Seite“ und „Wenden“ sind darum mit 3 Wiederholungen angelegt. Den Timer für jede Ladung einfach neu starten.",
+    "Die Öltemperatur fällt beim Einlegen. Zwischen den Ladungen kurz warten, bis wieder 162 °C erreicht sind.",
+    "Die Dauer für „Füllen und bestäuben“ ist geschätzt."
+  ]
+}
