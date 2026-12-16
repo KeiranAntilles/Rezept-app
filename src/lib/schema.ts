@@ -1,0 +1,202 @@
+/**
+ * Rezeptformat (Version 1). Ausführliche Beschreibung: docs/rezeptformat.md
+ */
+
+export type StepType = 'aktiv' | 'warten';
+
+export interface Ingredient {
+  /** Kurze, im Rezept eindeutige Kennung, z. B. "0001". Wird im Schritttext als {0001} referenziert. */
+  id: string;
+  name: string;
+  /** Menge bezogen auf base_servings. null = „nach Bedarf“ (keine Mengenangabe). */
+  amount: number | null;
+  /** Einheit, z. B. "g", "ml", "EL", "Päckchen". Leerer String für Stückzahlen ohne Einheit. */
+  unit: string;
+  /** Optionaler Zusatz, z. B. "kalt" oder "weich". */
+  note?: string;
+  /** false = Menge wird beim Portionsregler nicht umgerechnet (z. B. Frittieröl). Standard: true. */
+  scalable?: boolean;
+  /** Optionale Gruppe, z. B. "Teig" oder "Füllung". */
+  group?: string;
+}
+
+export interface Step {
+  id: string;
+  title: string;
+  /** Beschreibung mit Platzhaltern: {0001}, {0001:menge}, {~14 Stück}. */
+  content: string;
+  /** Dauer in Sekunden (bei Spannen: untere Grenze). */
+  duration_min?: number;
+  /** Obere Grenze der Dauer in Sekunden (nur bei Spannen). */
+  duration_max?: number;
+  type: StepType;
+  /** Wie oft der Schritt wiederholt wird (z. B. 3 Ladungen frittieren). Standard: 1. */
+  repeat?: number;
+}
+
+export interface Recipe {
+  schema_version: 1;
+  id: string;
+  title: string;
+  description?: string;
+  base_servings: number;
+  /** z. B. "Stück", "Portionen". Standard: "Portionen". */
+  servings_unit?: string;
+  tags?: string[];
+  source?: string;
+  ingredients: Ingredient[];
+  steps: Step[];
+  notes?: string[];
+}
+
+export interface ValidationResult {
+  ok: boolean;
+  errors: string[];
+  /** Normalisiertes Rezept (nur wenn ok). */
+  recipe?: Recipe;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNonEmptyStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isPosNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'rezept';
+}
+
+/** Findet alle Zutaten-Platzhalter {xxxx} bzw. {xxxx:menge} in einem Text. */
+export function referencedIngredientIds(content: string): string[] {
+  const ids: string[] = [];
+  for (const m of content.matchAll(/\{([^{}~:]+)(?::menge)?\}/g)) ids.push(m[1].trim());
+  return ids;
+}
+
+/**
+ * Prüft ein (z. B. eingefügtes) Rezept und gibt verständliche deutsche Fehlermeldungen zurück.
+ * Kleine Abweichungen werden toleriert und normalisiert (fehlende id, notes als String, Mengen als "1,5").
+ */
+export function validateRecipe(input: unknown): ValidationResult {
+  const errors: string[] = [];
+  if (!isObj(input)) return { ok: false, errors: ['Das Rezept muss ein JSON-Objekt sein ({ … }).'] };
+
+  if (input.schema_version !== undefined && input.schema_version !== 1)
+    errors.push(`Unbekannte schema_version ${JSON.stringify(input.schema_version)} (erwartet: 1).`);
+  if (!isNonEmptyStr(input.title)) errors.push('„title“ fehlt oder ist leer.');
+  if (!isPosNum(input.base_servings)) errors.push('„base_servings“ muss eine Zahl größer 0 sein.');
+
+  const ingredients: Ingredient[] = [];
+  if (!Array.isArray(input.ingredients)) {
+    errors.push('„ingredients“ muss eine Liste sein.');
+  } else {
+    const seen = new Set<string>();
+    input.ingredients.forEach((raw, i) => {
+      const where = `Zutat ${i + 1}`;
+      if (!isObj(raw)) return void errors.push(`${where}: muss ein Objekt sein.`);
+      const id = typeof raw.id === 'number' ? String(raw.id) : raw.id;
+      if (!isNonEmptyStr(id)) errors.push(`${where}: „id“ fehlt.`);
+      else if (seen.has(id)) errors.push(`${where}: id „${id}“ kommt doppelt vor.`);
+      else seen.add(id);
+      if (!isNonEmptyStr(raw.name)) errors.push(`${where}: „name“ fehlt.`);
+      let amount: number | null = null;
+      if (typeof raw.amount === 'string' && raw.amount.trim() !== '') amount = Number(raw.amount.replace(',', '.'));
+      else if (typeof raw.amount === 'number') amount = raw.amount;
+      else if (raw.amount !== null && raw.amount !== undefined) errors.push(`${where}: „amount“ muss eine Zahl oder null sein.`);
+      if (amount !== null && !(Number.isFinite(amount) && amount >= 0)) errors.push(`${where}: „amount“ ist keine gültige Zahl.`);
+      if (raw.unit !== undefined && typeof raw.unit !== 'string') errors.push(`${where}: „unit“ muss ein Text sein.`);
+      if (raw.scalable !== undefined && typeof raw.scalable !== 'boolean') errors.push(`${where}: „scalable“ muss true oder false sein.`);
+      ingredients.push({
+        id: String(id ?? ''),
+        name: String(raw.name ?? ''),
+        amount,
+        unit: typeof raw.unit === 'string' ? raw.unit : '',
+        ...(isNonEmptyStr(raw.note) ? { note: raw.note } : {}),
+        ...(raw.scalable === false ? { scalable: false } : {}),
+        ...(isNonEmptyStr(raw.group) ? { group: raw.group } : {}),
+      });
+    });
+  }
+
+  const steps: Step[] = [];
+  if (!Array.isArray(input.steps) || input.steps.length === 0) {
+    errors.push('„steps“ muss eine nicht leere Liste sein.');
+  } else {
+    const seen = new Set<string>();
+    const ingIds = new Set(ingredients.map((x) => x.id));
+    input.steps.forEach((raw, i) => {
+      const where = `Schritt ${i + 1}`;
+      if (!isObj(raw)) return void errors.push(`${where}: muss ein Objekt sein.`);
+      const id = isNonEmptyStr(raw.id) || typeof raw.id === 'number' ? String(raw.id) : `s${i + 1}`;
+      if (seen.has(id)) errors.push(`${where}: id „${id}“ kommt doppelt vor.`);
+      seen.add(id);
+      if (!isNonEmptyStr(raw.title)) errors.push(`${where}: „title“ fehlt.`);
+      const content = typeof raw.content === 'string' ? raw.content : '';
+      for (const ref of referencedIngredientIds(content))
+        if (!ingIds.has(ref)) errors.push(`${where}: Platzhalter {${ref}} verweist auf keine Zutat.`);
+      const type = raw.type ?? 'aktiv';
+      if (type !== 'aktiv' && type !== 'warten') errors.push(`${where}: „type“ muss "aktiv" oder "warten" sein.`);
+      const dmin = raw.duration_min;
+      const dmax = raw.duration_max;
+      if (dmin !== undefined && dmin !== null && !isPosNum(dmin)) errors.push(`${where}: „duration_min“ muss eine Zahl (Sekunden) größer 0 sein.`);
+      if (dmax !== undefined && dmax !== null) {
+        if (!isPosNum(dmax)) errors.push(`${where}: „duration_max“ muss eine Zahl (Sekunden) größer 0 sein.`);
+        else if (!isPosNum(dmin)) errors.push(`${where}: „duration_max“ ohne „duration_min“.`);
+        else if (dmax < dmin) errors.push(`${where}: „duration_max“ ist kleiner als „duration_min“.`);
+      }
+      const repeat = raw.repeat;
+      if (repeat !== undefined && !(Number.isInteger(repeat) && (repeat as number) >= 1))
+        errors.push(`${where}: „repeat“ muss eine ganze Zahl ≥ 1 sein.`);
+      steps.push({
+        id,
+        title: String(raw.title ?? ''),
+        content,
+        type: type as StepType,
+        ...(isPosNum(dmin) ? { duration_min: dmin } : {}),
+        ...(isPosNum(dmax) && isPosNum(dmin) && dmax > dmin ? { duration_max: dmax } : {}),
+        ...(typeof repeat === 'number' && repeat > 1 ? { repeat } : {}),
+      });
+    });
+  }
+
+  let notes: string[] | undefined;
+  if (typeof input.notes === 'string') notes = input.notes.trim() ? [input.notes] : undefined;
+  else if (Array.isArray(input.notes)) notes = input.notes.filter(isNonEmptyStr);
+  else if (input.notes !== undefined && input.notes !== null) errors.push('„notes“ muss ein Text oder eine Liste von Texten sein.');
+
+  if (errors.length) return { ok: false, errors };
+
+  const title = String(input.title).trim();
+  const recipe: Recipe = {
+    schema_version: 1,
+    id: isNonEmptyStr(input.id) ? slugify(input.id) : slugify(title),
+    title,
+    ...(isNonEmptyStr(input.description) ? { description: input.description } : {}),
+    base_servings: input.base_servings as number,
+    servings_unit: isNonEmptyStr(input.servings_unit) ? input.servings_unit : 'Portionen',
+    ...(Array.isArray(input.tags) ? { tags: input.tags.filter(isNonEmptyStr) } : {}),
+    ...(isNonEmptyStr(input.source) ? { source: input.source } : {}),
+    ingredients,
+    steps,
+    ...(notes && notes.length ? { notes } : {}),
+  };
+  return { ok: true, errors: [], recipe };
+}
+
+/** Parst JSON-Text (auch mit ```json-Codeblock drumherum, wie ihn KI-Chats ausgeben). */
+export function parseRecipeText(text: string): ValidationResult {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = (fenced ? fenced[1] : text).trim();
+  let data: unknown;
+  try {
+    data = JSON.parse(body);
+  } catch (e) {
+    return { ok: false, errors: [`Kein gültiges JSON: ${(e as Error).message}`] };
+  }
+  return validateRecipe(data);
+}
