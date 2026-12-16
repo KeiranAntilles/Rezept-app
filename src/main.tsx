@@ -6,11 +6,13 @@ import { initRecipes } from './data/recipes';
 import { installAudioUnlock } from './lib/alarm';
 import { initTheme } from './lib/theme';
 import { initShortcutSettings } from './lib/shortcut';
+import { initProgress } from './lib/progress';
 import './styles.css';
 
 initTheme();
 initShortcutSettings();
 initRecipes();
+initProgress();
 initTimers();
 installAudioUnlock();
 registerSW({ immediate: true });

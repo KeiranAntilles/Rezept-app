@@ -8,6 +8,9 @@ import { StepCard } from './StepCard';
 import { SchedulePlanner, useSchedule, exportSchedule } from './SchedulePlanner';
 import { formatWindow, startOfDay } from '../lib/timefmt';
 import { isSpan } from '../lib/schedule';
+import { useStore } from '../lib/store';
+import { progress, getProgress, updateProgress, resetProgress, toggleDone } from '../lib/progress';
+import { href } from '../lib/router';
 
 export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
   const [servings, setServings] = useState(() => loadServings(recipe));
@@ -25,6 +28,10 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
     if (openPlanner) setTimeout(() => document.getElementById('zeitplan')?.scrollIntoView({ block: 'start' }), 50);
   }, [openPlanner, recipe.id]);
   let prevDay: number | undefined;
+  useStore(progress);
+  const stepIds = recipe.steps.map((x) => x.id);
+  const prog = getProgress(recipe.id, stepIds);
+  const doneCount = prog.done.length;
   const groups = groupIngredients(recipe.ingredients);
 
   return (
@@ -32,6 +39,11 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
       <h1>{recipe.title}</h1>
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {recipe.source && <SourceLine source={recipe.source} />}
+      <div class="step-actions">
+        <a class="btn primary cook-btn" href={href.cook(recipe.id)}>
+          👩‍🍳 {doneCount > 0 && doneCount < stepIds.length ? `Weiterkochen (${doneCount}/${stepIds.length})` : 'Kochmodus starten'}
+        </a>
+      </div>
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
 
       <section class="card">
@@ -78,6 +90,12 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
       </section>
 
       <h2>Zubereitung</h2>
+      {doneCount > 0 && (
+        <p class="muted">
+          {doneCount} von {stepIds.length} Schritten erledigt.{' '}
+          <button class="link-btn" onClick={() => resetProgress(recipe.id)}>Abhaken zurücksetzen</button>
+        </p>
+      )}
       {hasTimes && (
         <SchedulePlanner
           key={recipe.id}
@@ -105,6 +123,8 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
               slot={slot}
               when={when}
               onExport={slot?.hasDuration ? () => exportSchedule(recipe, schedule, factor, [s.id]) : undefined}
+              done={prog.done.includes(s.id)}
+              onToggleDone={() => updateProgress(recipe.id, stepIds, (p) => toggleDone(p, s.id, Date.now()))}
             />
           );
         })}
