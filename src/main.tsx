@@ -5,9 +5,11 @@ import { initTimers } from './lib/timerStore';
 import { initRecipes } from './data/recipes';
 import { installAudioUnlock } from './lib/alarm';
 import { initTheme } from './lib/theme';
+import { initShortcutSettings } from './lib/shortcut';
 import './styles.css';
 
 initTheme();
+initShortcutSettings();
 initRecipes();
 initTimers();
 installAudioUnlock();

@@ -8,6 +8,7 @@ import {
   stopRinging,
 } from './alarm';
 import { formatDuration } from './duration';
+import { runSystemTimer } from './shortcut';
 
 export const timers = createStore<T.Timer[]>([]);
 /** „Jetzt“ für die Anzeige; wird zweimal pro Sekunde aktualisiert. */
@@ -56,11 +57,14 @@ export function start(args: T.StartArgs) {
     void requestNotificationPermission();
   }
   update((l) => T.startTimer(l, args, Date.now()));
+  runSystemTimer(args.durationSec);
 }
 
 export function restart(id: string) {
   void closeTimerNotification(id);
   update((l) => T.restartTimer(l, id, Date.now()));
+  const t = timers.get().find((x) => x.id === id);
+  if (t) runSystemTimer(t.durationSec);
 }
 
 export function addMinute(id: string) {

@@ -243,3 +243,10 @@ a { color: var(--accent); }
 @media (min-width: 640px) {
   .tl-item { grid-template-columns: 13em 1fr auto; grid-template-areas: 'time body btn'; }
 }
+.toggle-row { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 650; cursor: pointer; }
+.toggle-row input { width: 28px; height: 28px; accent-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.field input {
+  min-height: var(--tap); font: inherit; padding: 8px 12px; border-radius: var(--radius);
+  border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
+}

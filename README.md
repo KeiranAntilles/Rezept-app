@@ -72,6 +72,23 @@ Auf dem iPad müssen Web-Apps über **Safari** zum Home-Bildschirm hinzugefügt 
 5. Die App ab jetzt immer über das neue Symbol auf dem Home-Bildschirm öffnen, nicht über Safari. Für iPadOS sind das zwei getrennte Apps mit eigenem Speicher.
 6. In der App oben auf **ⓘ** tippen, dann **„Benachrichtigungen erlauben“** und mit **Erlauben** bestätigen. Mit **„Testalarm“** prüfst du Ton und Benachrichtigung.
 
+### iPad: System-Timer über Kurzbefehle (optional)
+
+Eine Web-App darf auf dem iPad im Hintergrund nicht klingeln (siehe unten). Als Umweg kann die App bei jedem Timerstart zusätzlich den Timer der **Uhr-App** stellen, über einen Kurzbefehl. Der klingelt zuverlässig, auch bei gesperrtem iPad.
+
+Einmalig einrichten (die Bezeichnungen können je nach iPadOS-Version leicht abweichen):
+
+1. Die App **Kurzbefehle** öffnen (vorinstalliert, Symbol mit zwei überlappenden Formen; falls gelöscht: kostenlos im App Store).
+2. Oben auf **＋** tippen, um einen neuen Kurzbefehl anzulegen.
+3. Oben auf den Namen tippen → **Umbenennen** → `Rezept-Timer` eingeben. Genau diesen Namen erwartet die App, Groß- und Kleinschreibung zählen.
+4. Unten bzw. rechts in der Suche **„Timer starten“** eingeben und die Aktion (Uhr-Symbol) antippen.
+5. In der Aktion auf die blaue Dauer tippen und als Variable **„Kurzbefehleingabe“** wählen. Dann auf die Einheit (**Minuten**) tippen und **Sekunden** wählen.
+6. Falls die Aktion fragt, welche Eingabe der Kurzbefehl empfängt: **Text** muss erlaubt sein.
+7. Mit **Fertig** speichern.
+8. In der Rezepte-App oben auf **ⓘ** tippen, **„System-Timer über Kurzbefehle stellen“** einschalten und **„Kurzbefehl testen (10 Sek.)“** tippen. Beim ersten Mal fragt iPadOS, ob die App Kurzbefehle öffnen darf: **Öffnen** bzw. **Erlauben**.
+
+Danach wechselt das iPad bei jedem Timerstart kurz in die Kurzbefehle-App und stellt den Uhr-Timer. Wechsle dann zurück in die Rezepte-App, z. B. mit dem Link oben links oder der App-Übersicht. Der Timer in der Rezepte-App läuft parallel weiter. Die Uhr-App kann nur einen Timer gleichzeitig führen: Ein neuer ersetzt den alten (ab iPadOS 17 sind mehrere Timer möglich).
+
 Gut zu wissen auf dem iPad:
 
 - **Ton:** Der Alarmton folgt der Medienlautstärke. Ist sie ganz leise, hörst du nichts. Er spielt erst, nachdem du einmal in die App getippt hast.
