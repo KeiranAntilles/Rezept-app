@@ -17,11 +17,11 @@ Bis Etappe 4 gibt es das Krapfen-Beispiel und Rezepte, die du über „＋“ ei
 
 ## Zeitplan
 
-Im Rezept auf **🕒 Zeitplan** tippen. Wähle **„Fertig sein um“** oder **„Anfangen um“**, dazu Tag und Uhrzeit.
+Der Zeitplan steht direkt über der Zubereitung. Zugeklappt zeigt er die wichtigste Uhrzeit, ein Tipp klappt ihn auf. Wähle **„Fertig sein um“** oder **„Anfangen um“**, dazu Tag und Uhrzeit. Die Uhrzeit jedes Schritts steht dann oben in seiner Karte (🕒), am Ende die Fertigzeit.
 
 - **Spannen:** Hat ein Schritt eine Spanne (z. B. Kühlschrankgare 12–18 Std.), erscheinen die Uhrzeiten als Zeitfenster. Bei „Fertig sein um“ werden die Fenster nach vorne breiter: Du siehst, wann du frühestens anfangen kannst (falls alles lange dauert) und wann spätestens (falls alles zügig geht). Bei „Anfangen um“ werden sie nach hinten breiter.
-- **Aktiv und Warten:** Blaue Schritte sind Arbeit, lila Schritte Wartezeit. **„Nur Küchenzeiten“** fasst aufeinanderfolgende Arbeitsschritte zu Blöcken zusammen, damit du siehst, wann du wirklich in der Küche sein musst. 🌙 markiert Zeiten zwischen 22 und 6 Uhr.
-- **Kalender:** 📅 neben einem Schritt exportiert ihn als Kalendereintrag (.ics), der Button unten den ganzen Plan. Aktive Schritte erinnern zum (frühesten) Beginn, Warteschritte zum frühesten Ende der Wartezeit. Die Zeitfenster stehen in der Beschreibung. Auf iPad und Android öffnet sich das Teilen-Menü (dort „Kalender“ wählen) oder direkt der Dialog „Zum Kalender hinzufügen“. Am PC wird die Datei heruntergeladen. Ein Doppelklick fügt sie in Outlook oder den Windows-Kalender ein.
+- **Aktiv und Warten:** Blaue Schritte sind Arbeit, lila Schritte Wartezeit. **„Wann muss ich in die Küche?“** fasst aufeinanderfolgende Arbeitsschritte zu Blöcken zusammen, damit du siehst, wann du wirklich in der Küche sein musst. 🌙 markiert Zeiten zwischen 22 und 6 Uhr.
+- **Kalender:** 📅 in einer Schrittkarte exportiert diesen Schritt als Kalendereintrag (.ics), „Alles in den Kalender“ den ganzen Plan. Aktive Schritte erinnern zum (frühesten) Beginn, Warteschritte zum frühesten Ende der Wartezeit. Die Zeitfenster stehen in der Beschreibung. Auf iPad und Android öffnet sich das Teilen-Menü (dort „Kalender“ wählen) oder direkt der Dialog „Zum Kalender hinzufügen“. Am PC wird die Datei heruntergeladen. Ein Doppelklick fügt sie in Outlook oder den Windows-Kalender ein.
 - Der zuletzt gewählte Plan wird pro Rezept auf dem Gerät gemerkt.
 
 ## Rezeptformat
