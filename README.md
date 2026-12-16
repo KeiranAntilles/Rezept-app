@@ -10,7 +10,7 @@ Eine Web-App (PWA), die Rezepte Schritt für Schritt aufbereitet, mit Portionsre
 |---|---|---|
 | 1 | Rezeptansicht, Portionsregler, Timer, PWA-Grundgerüst, Rezeptformat | ✅ |
 | 2 | Zeitplan (Start- oder Fertigzeit), Spannen, aktiv/warten, .ics-Export | ✅ |
-| 3 | Kochmodus mit großer Schrift, Wischen, Wake Lock, abgehakte Schritte | offen |
+| 3 | Kochmodus mit großer Schrift, Wischen, Wake Lock, abgehakte Schritte | ✅ |
 | 4 | Rezeptverwaltung mit Google Drive, Offline-Cache, Import/Export | offen |
 
 Bis Etappe 4 gibt es das Krapfen-Beispiel und Rezepte, die du über „＋“ einfügst. Eingefügte Rezepte bleiben nur auf dem jeweiligen Gerät.
@@ -23,6 +23,17 @@ Der Zeitplan steht direkt über der Zubereitung. Zugeklappt zeigt er die wichtig
 - **Aktiv und Warten:** Blaue Schritte sind Arbeit, lila Schritte Wartezeit. **„Wann muss ich in die Küche?“** fasst aufeinanderfolgende Arbeitsschritte zu Blöcken zusammen, damit du siehst, wann du wirklich in der Küche sein musst. 🌙 markiert Zeiten zwischen 22 und 6 Uhr.
 - **Kalender:** 📅 in einer Schrittkarte exportiert diesen Schritt als Kalendereintrag (.ics), „Alles in den Kalender“ den ganzen Plan. Aktive Schritte erinnern zum (frühesten) Beginn, Warteschritte zum frühesten Ende der Wartezeit. Die Zeitfenster stehen in der Beschreibung. Auf iPad und Android öffnet sich das Teilen-Menü (dort „Kalender“ wählen) oder direkt der Dialog „Zum Kalender hinzufügen“. Am PC wird die Datei heruntergeladen. Ein Doppelklick fügt sie in Outlook oder den Windows-Kalender ein.
 - Der zuletzt gewählte Plan wird pro Rezept auf dem Gerät gemerkt.
+
+## Kochmodus
+
+Im Rezept oben auf **👩‍🍳 Kochmodus starten** tippen.
+
+- Ein Schritt pro Bildschirm in großer Schrift, mit Timer-Knopf und der geplanten Uhrzeit aus dem Zeitplan.
+- **Weiter und zurück:** nach links oder rechts wischen, die Pfeile unten oder am PC die Pfeiltasten. Die Striche oben zeigen alle Schritte, erledigte sind ausgefüllt, Warteschritte gestrichelt. Ein Tipp springt zu dem Schritt.
+- **✓ Erledigt, weiter** hakt den Schritt ab und springt zum nächsten offenen. Abhaken geht auch in der normalen Rezeptansicht.
+- **Zutaten:** Der Knopf oben rechts oder ein Tipp auf eine Zutat im Text zeigt die Zutatenliste (mit der aktuellen Portionszahl).
+- **Bildschirm bleibt an**, solange der Kochmodus offen ist („☀ bleibt an“ oben). Das klappt auf Android, am PC und auf dem iPad ab iPadOS 18.4.
+- Der Fortschritt (abgehakte Schritte, aktueller Schritt) bleibt **nur auf diesem Gerät** gespeichert, auch nach Neuladen. Nach zwei Wochen ohne Änderung wird er verworfen. „Abhaken zurücksetzen“ in der Rezeptansicht fängt neu an.
 
 ## Rezeptformat
 
@@ -93,7 +104,7 @@ Gut zu wissen auf dem iPad:
 
 - **Ton:** Der Alarmton folgt der Medienlautstärke. Ist sie ganz leise, hörst du nichts. Er spielt erst, nachdem du einmal in die App getippt hast.
 - **Benachrichtigungen verwalten:** iPad-**Einstellungen → Mitteilungen → Rezepte**. Ein aktiver **Fokus** (z. B. „Nicht stören“, Mond-Symbol im Kontrollzentrum) unterdrückt sie.
-- **Bildschirm anlassen:** Ab Etappe 3 hält der Kochmodus den Bildschirm wach (ab iPadOS 18.4). Wenn das nicht klappt: **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** z. B. auf „Nie“ stellen, solange du kochst.
+- **Bildschirm anlassen:** Der Kochmodus hält den Bildschirm wach (ab iPadOS 18.4). Wenn das nicht klappt: **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** z. B. auf „Nie“ stellen, solange du kochst.
 - **Vibration** gibt es auf dem iPad nicht.
 
 ## Auf Android installieren
@@ -118,7 +129,7 @@ Für Alarme, während die App **nicht** im Vordergrund ist, gibt es harte Grenze
 
 Darum:
 
-- **Beim aktiven Kochen** die App offen lassen. Ab Etappe 3 hält der Kochmodus den Bildschirm an.
+- **Beim aktiven Kochen** die App im Kochmodus offen lassen, der Bildschirm bleibt dann an.
 - **Für lange Wartezeiten** (Kühlschrankgare, Stockgare) den Schritt im Zeitplan als Kalendereintrag (.ics) exportieren. Der Kalender erinnert zuverlässig, auch wenn die App zu ist.
 
 ## Google Drive einrichten

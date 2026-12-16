@@ -7,6 +7,7 @@ import { RecipeList } from './RecipeList';
 import { RecipeView } from './RecipeView';
 import { ImportView } from './ImportView';
 import { InfoView } from './InfoView';
+import { CookMode } from './CookMode';
 
 export function App() {
   const r = useStore(route);
@@ -17,6 +18,11 @@ export function App() {
   if (r.name === 'recipe') {
     const recipe = list.find((x) => x.id === r.id);
     page = recipe ? <RecipeView recipe={recipe} /> : <NotFound />;
+  } else if (r.name === 'cook') {
+    const recipe = list.find((x) => x.id === r.id);
+    // Kochmodus ohne Kopfzeile, Timerleiste bleibt
+    if (recipe) return (<><TimerBar /><CookMode recipe={recipe} /></>);
+    page = <NotFound />;
   } else if (r.name === 'schedule') {
     const recipe = list.find((x) => x.id === r.id);
     page = recipe ? <RecipeView recipe={recipe} openPlanner /> : <NotFound />;
