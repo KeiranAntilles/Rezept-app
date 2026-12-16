@@ -87,7 +87,7 @@ Einmalig einrichten (die Bezeichnungen können je nach iPadOS-Version leicht abw
 7. Mit **Fertig** speichern.
 8. In der Rezepte-App oben auf **ⓘ** tippen, **„System-Timer über Kurzbefehle stellen“** einschalten und **„Kurzbefehl testen (10 Sek.)“** tippen. Beim ersten Mal fragt iPadOS, ob die App Kurzbefehle öffnen darf: **Öffnen** bzw. **Erlauben**.
 
-Danach wechselt das iPad bei jedem Timerstart kurz in die Kurzbefehle-App und stellt den Uhr-Timer. Wechsle dann zurück in die Rezepte-App, z. B. mit dem Link oben links oder der App-Übersicht. Der Timer in der Rezepte-App läuft parallel weiter. Die Uhr-App kann nur einen Timer gleichzeitig führen: Ein neuer ersetzt den alten (ab iPadOS 17 sind mehrere Timer möglich).
+Danach wechselt das iPad bei jedem Timerstart kurz in die Kurzbefehle-App und stellt den Uhr-Timer. Wechsle dann zurück in die Rezepte-App, z. B. mit dem Link oben links oder der App-Übersicht. Der Timer in der Rezepte-App läuft parallel weiter. Seit iPadOS 17 kann die Uhr-App mehrere Timer gleichzeitig führen.
 
 Gut zu wissen auf dem iPad:
 
