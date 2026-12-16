@@ -5,9 +5,11 @@ import { loadServings, saveServings } from '../data/recipes';
 import { formatDurationRange } from '../lib/duration';
 import { totalDuration } from '../lib/recipeStats';
 import { StepCard } from './StepCard';
-import { href } from '../lib/router';
+import { SchedulePlanner, useSchedule, exportSchedule } from './SchedulePlanner';
+import { formatWindow, startOfDay } from '../lib/timefmt';
+import { isSpan } from '../lib/schedule';
 
-export function RecipeView({ recipe }: { recipe: Recipe }) {
+export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
   const [servings, setServings] = useState(() => loadServings(recipe));
   useEffect(() => setServings(loadServings(recipe)), [recipe.id]);
   const factor = scaleFactor(recipe.base_servings, servings);
@@ -17,6 +19,12 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     saveServings(recipe.id, next);
   };
   const total = totalDuration(recipe);
+  const hasTimes = total.min > 0;
+  const { now, prefs, setPrefs, schedule } = useSchedule(recipe);
+  useEffect(() => {
+    if (openPlanner) setTimeout(() => document.getElementById('zeitplan')?.scrollIntoView({ block: 'start' }), 50);
+  }, [openPlanner, recipe.id]);
+  let prevDay: number | undefined;
   const groups = groupIngredients(recipe.ingredients);
 
   return (
@@ -25,11 +33,6 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {recipe.source && <SourceLine source={recipe.source} />}
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
-      {total.min > 0 && (
-        <div class="step-actions">
-          <a class="btn" href={href.schedule(recipe.id)}>🕒 Zeitplan</a>
-        </div>
-      )}
 
       <section class="card">
         <div class="servings">
@@ -75,11 +78,43 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
       </section>
 
       <h2>Zubereitung</h2>
+      {hasTimes && (
+        <SchedulePlanner
+          key={recipe.id}
+          recipe={recipe}
+          factor={factor}
+          now={now}
+          prefs={prefs}
+          setPrefs={setPrefs}
+          schedule={schedule}
+          initiallyOpen={openPlanner}
+        />
+      )}
       <ol class="steps">
-        {recipe.steps.map((s, idx) => (
-          <StepCard key={s.id} recipe={recipe} step={s} index={idx} factor={factor} />
-        ))}
+        {recipe.steps.map((s, idx) => {
+          const slot = hasTimes ? schedule.steps[idx] : undefined;
+          const when = slot ? formatWindow(slot.start.from, slot.start.to, now, prevDay) : undefined;
+          if (slot) prevDay = startOfDay(slot.start.from);
+          return (
+            <StepCard
+              key={s.id}
+              recipe={recipe}
+              step={s}
+              index={idx}
+              factor={factor}
+              slot={slot}
+              when={when}
+              onExport={slot?.hasDuration ? () => exportSchedule(recipe, schedule, factor, [s.id]) : undefined}
+            />
+          );
+        })}
       </ol>
+      {hasTimes && (
+        <p class="finish-line">
+          🏁 Fertig {isSpan(schedule.end) ? 'zwischen ' : 'um '}
+          <strong>{formatWindow(schedule.end.from, schedule.end.to, now, prevDay)}</strong>
+        </p>
+      )}
 
       {recipe.notes && recipe.notes.length > 0 && (
         <section class="card notes">

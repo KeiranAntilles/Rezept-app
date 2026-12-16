@@ -4,15 +4,22 @@ import { formatClock, formatDuration, formatDurationRange } from '../lib/duratio
 import { useStore } from '../lib/store';
 import { timers, now, start, restart, remove } from '../lib/timerStore';
 import { isExpired, remainingMs } from '../lib/timers';
+import type { ScheduledStep } from '../lib/schedule';
+import { isNight } from '../lib/schedule';
 
 interface Props {
   recipe: Recipe;
   step: Step;
   index: number;
   factor: number;
+  /** Platz im aktuellen Zeitplan (falls das Rezept Dauern hat). */
+  slot?: ScheduledStep;
+  /** Formatierte Startzeit bzw. -spanne. */
+  when?: string;
+  onExport?: () => void;
 }
 
-export function StepCard({ recipe, step, index, factor }: Props) {
+export function StepCard({ recipe, step, index, factor, slot, when, onExport }: Props) {
   const all = useStore(timers);
   const n = useStore(now);
   const mine = all.filter((t) => t.recipeId === recipe.id && t.stepId === step.id);
@@ -24,6 +31,12 @@ export function StepCard({ recipe, step, index, factor }: Props) {
 
   return (
     <li class={`step card type-${step.type}`} id={`step-${step.id}`}>
+      {when && (
+        <div class="step-when">
+          <span class="step-when-time">🕒 {when}{slot && isNight(slot.start.from) && <span title="Nachts"> 🌙</span>}</span>
+          {onExport && <button class="icon-btn small" onClick={onExport} aria-label={`${step.title} in den Kalender`} title="In den Kalender">📅</button>}
+        </div>
+      )}
       <div class="step-head">
         <span class="step-num">{index + 1}</span>
         <h3>{step.title}</h3>

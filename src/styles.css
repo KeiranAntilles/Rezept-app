@@ -137,11 +137,11 @@ a { color: var(--accent); }
 .ing-group { margin: 14px 0 4px; color: var(--muted); font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; }
 .ingredients { list-style: none; padding: 0; margin: 0; }
 .ingredients li {
-  display: grid; grid-template-columns: 5.5em 1fr; gap: 10px; padding: 8px 6px;
+  display: grid; grid-template-columns: 6.8em 1fr; gap: 10px; padding: 8px 6px;
   border-bottom: 1px solid var(--border); border-radius: 8px;
 }
 .ingredients li:last-child { border-bottom: 0; }
-.ing-qty { font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
+.ing-qty { white-space: nowrap; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
 .flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0%, 40% { background: var(--accent); color: var(--accent-text); } 100% { background: transparent; } }
 
@@ -251,3 +251,21 @@ a { color: var(--accent); }
   border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
 }
 .source { margin-top: -4px; overflow-wrap: anywhere; }
+
+/* ---------- Zeitplan in der Zubereitung ---------- */
+.planner { border-left: 6px solid var(--accent); }
+.planner-head {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'title toggle' 'summary toggle';
+  gap: 2px 8px; width: 100%; text-align: left; font: inherit; color: var(--text);
+  background: none; border: 0; padding: 0; cursor: pointer; min-height: var(--tap);
+}
+.planner-title { grid-area: title; font-weight: 800; font-size: 1.1rem; }
+.planner-summary { grid-area: summary; color: var(--muted); }
+.planner-summary strong { color: var(--accent); }
+.planner-toggle { grid-area: toggle; align-self: center; font-size: 1.5rem; padding: 0 6px; }
+.planner-body { margin-top: 12px; }
+.planner.warn { border-color: var(--ring); }
+.step-when { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -6px 6px 0; }
+.step-when-time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+.finish-line { font-size: 1.15rem; padding: 8px 4px 0; }
+.finish-line strong { color: var(--accent); }
