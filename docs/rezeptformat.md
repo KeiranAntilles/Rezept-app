@@ -13,12 +13,23 @@ Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt später jede Datei e
   "base_servings": 14,                 // Menge, auf die sich alle Zutatenmengen beziehen
   "servings_unit": "Stück",            // optional, Standard "Portionen"
   "tags": ["Hefeteig", "Frittiert"],   // optional
-  "source": "https://…",               // optional, Herkunft des Rezepts
+  "source": {                          // empfohlen: Herkunft des Rezepts
+    "name": "Titel des Buchs oder Name der Website",
+    "url": "https://…",                //   Webrezepte: Link zum Original
+    "author": "…",                     //   optional
+    "isbn": "978-3-…",                 //   Bücher: ISBN
+    "page": "112",                     //   Bücher: Seite
+    "note": "Zucker reduziert"         //   optional, eigene Abwandlungen
+  },
   "ingredients": [ … ],
   "steps": [ … ],
   "notes": ["Tipp 1", "Tipp 2"]        // optional, Liste von Texten (ein einzelner Text geht auch)
 }
 ```
+
+### Quelle (`source`)
+
+Alle Felder sind optional, aber mindestens `name` oder `url` sollte gesetzt sein, wenn das Rezept nicht von dir stammt. Für **Webrezepte** reicht die `url`. Für **Bücher** Titel (`name`), `author`, `isbn` und `page`, damit du das Rezept im Buch wiederfindest. Die App zeigt die Quelle unter dem Titel, ein Link öffnet das Original. Kurzform: `"source": "https://…"` oder `"source": "Buchtitel"`. Beim Einfügen in der App kannst du die Quelle auch in einem eigenen Feld ergänzen, falls sie im JSON fehlt.
 
 ### Zutaten (`ingredients`)
 
@@ -74,6 +85,7 @@ Schema:
   "base_servings": Zahl,
   "servings_unit": "Portionen" | "Stück" | …,
   "tags": ["…"],
+  "source": { "name": "Buchtitel oder Website", "url": "https://… (bei Webrezepten)", "author": "…", "isbn": "… (bei Büchern)", "page": "… (bei Büchern)", "note": "optional: Abwandlungen" },
   "ingredients": [
     { "id": "0001", "name": "…", "amount": Zahl oder null, "unit": "g" | "ml" | "l" | "EL" | "TL" | "Päckchen" | "Prise" | "" , "note": "optional", "scalable": true, "group": "optional" }
   ],
@@ -93,6 +105,7 @@ Regeln:
 - Wiederholte Arbeitsgänge (z. B. in Ladungen backen) als ein Schritt mit "repeat".
 - Frittieröl und andere Mengen, die nicht von der Portionszahl abhängen: "scalable": false.
 - Tipps und Hinweise in "notes".
+- "source" immer ausfüllen, wenn die Herkunft bekannt ist. Bei einem Webrezept den vollständigen Link der Seite in "url" übernehmen (auch wenn ich nur den Link geschickt habe). Bei einem Buch Titel, Autor, ISBN und Seite, soweit bekannt. Wenn ich das Rezept abgewandelt habe oder du etwas angepasst hast, das kurz in "source.note" vermerken. Ist die Quelle unbekannt, "source" weglassen und nichts erfinden.
 
 Rezept:
 <HIER DAS REZEPT EINFÜGEN>

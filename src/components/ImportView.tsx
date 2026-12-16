@@ -1,15 +1,18 @@
 import { useState } from 'preact/hooks';
-import { parseRecipeText } from '../lib/schema';
+import { normalizeSource, parseRecipeText } from '../lib/schema';
 import { saveLocalRecipe, recipes } from '../data/recipes';
 import { href } from '../lib/router';
 
 export function ImportView() {
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
+  const [source, setSource] = useState('');
 
   const importIt = () => {
     const res = parseRecipeText(text);
     if (!res.ok || !res.recipe) return setErrors(res.errors);
+    const extra = normalizeSource(source);
+    if (extra) res.recipe.source = { ...extra, ...res.recipe.source };
     const exists = recipes.get().some((r) => r.id === res.recipe!.id);
     if (exists && !confirmReplace(res.recipe.title)) return;
     saveLocalRecipe(res.recipe);
@@ -31,6 +34,10 @@ export function ImportView() {
         placeholder='{ "title": "…", "base_servings": 4, "ingredients": [ … ], "steps": [ … ] }'
         onInput={(e) => { setText((e.target as HTMLTextAreaElement).value); setErrors([]); }}
       />
+      <label class="field">
+        <span>Quelle (Link oder z. B. Buchtitel), falls nicht schon im JSON</span>
+        <input type="text" inputMode="url" value={source} placeholder="https://…" onInput={(e) => setSource((e.target as HTMLInputElement).value)} />
+      </label>
       {errors.length > 0 && (
         <div class="errors" role="alert">
           <strong>Das Rezept hat noch Fehler:</strong>

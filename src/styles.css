@@ -250,3 +250,4 @@ a { color: var(--accent); }
   min-height: var(--tap); font: inherit; padding: 8px 12px; border-radius: var(--radius);
   border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
 }
+.source { margin-top: -4px; overflow-wrap: anywhere; }

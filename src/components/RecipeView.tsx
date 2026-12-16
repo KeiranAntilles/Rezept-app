@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { Ingredient, Recipe } from '../lib/schema';
+import type { Ingredient, Recipe, RecipeSource } from '../lib/schema';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
 import { loadServings, saveServings } from '../data/recipes';
 import { formatDurationRange } from '../lib/duration';
@@ -23,6 +23,7 @@ export function RecipeView({ recipe }: { recipe: Recipe }) {
     <article class="recipe">
       <h1>{recipe.title}</h1>
       {recipe.description && <p class="lead">{recipe.description}</p>}
+      {recipe.source && <SourceLine source={recipe.source} />}
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
       {total.min > 0 && (
         <div class="step-actions">
@@ -98,4 +99,34 @@ function groupIngredients(list: Ingredient[]): [string, Ingredient[]][] {
     map.get(g)!.push(i);
   }
   return [...map.entries()];
+}
+
+export function sourceLabel(src: RecipeSource): string {
+  if (src.name) return src.name;
+  if (src.url) {
+    try {
+      return new URL(src.url).hostname.replace(/^www\./, '');
+    } catch {
+      return src.url;
+    }
+  }
+  return src.author ?? '';
+}
+
+function SourceLine({ source }: { source: RecipeSource }) {
+  const label = sourceLabel(source);
+  return (
+    <p class="source muted">
+      Quelle:{' '}
+      {source.url ? (
+        <a href={source.url} target="_blank" rel="noopener noreferrer">{label}</a>
+      ) : (
+        <span>{label}</span>
+      )}
+      {source.author && source.author !== label && <>, {source.author}</>}
+      {source.page && <>, S. {source.page}</>}
+      {source.isbn && <>, ISBN {source.isbn}</>}
+      {source.note && <> ({source.note})</>}
+    </p>
+  );
 }

@@ -43,10 +43,40 @@ export interface Recipe {
   /** z. B. "Stück", "Portionen". Standard: "Portionen". */
   servings_unit?: string;
   tags?: string[];
-  source?: string;
+  /** Herkunft des Rezepts. */
+  source?: RecipeSource;
   ingredients: Ingredient[];
   steps: Step[];
   notes?: string[];
+}
+
+export interface RecipeSource {
+  /** z. B. Buch-, Blog- oder Kanalname */
+  name?: string;
+  url?: string;
+  author?: string;
+  /** Bei Büchern: ISBN (10 oder 13 Stellen, Bindestriche erlaubt) */
+  isbn?: string;
+  /** Bei Büchern: Seite, z. B. 112 oder "112–113" */
+  page?: string;
+  /** z. B. „leicht abgewandelt: weniger Zucker“ */
+  note?: string;
+}
+
+/** Akzeptiert die Quelle als Objekt oder als einfachen Text (URL oder Name). */
+export function normalizeSource(v: unknown): RecipeSource | undefined {
+  if (isNonEmptyStr(v)) {
+    const t = v.trim();
+    return /^https?:\/\//i.test(t) ? { url: t } : { name: t };
+  }
+  if (!isObj(v)) return undefined;
+  const out: RecipeSource = {};
+  for (const k of ['name', 'url', 'author', 'isbn', 'note'] as const) if (isNonEmptyStr(v[k])) out[k] = (v[k] as string).trim();
+  if (typeof v.isbn === 'number') out.isbn = String(v.isbn);
+  if (typeof v.page === 'number' || isNonEmptyStr(v.page)) out.page = String(v.page).trim();
+  if (out.url && !/^https?:\/\//i.test(out.url)) delete out.url;
+  if (out.isbn && !/^[0-9Xx][0-9Xx\s-]{8,16}$/.test(out.isbn)) delete out.isbn;
+  return Object.keys(out).length ? out : undefined;
 }
 
 export interface ValidationResult {
@@ -180,7 +210,7 @@ export function validateRecipe(input: unknown): ValidationResult {
     base_servings: input.base_servings as number,
     servings_unit: isNonEmptyStr(input.servings_unit) ? input.servings_unit : 'Portionen',
     ...(Array.isArray(input.tags) ? { tags: input.tags.filter(isNonEmptyStr) } : {}),
-    ...(isNonEmptyStr(input.source) ? { source: input.source } : {}),
+    ...(normalizeSource(input.source) ? { source: normalizeSource(input.source) } : {}),
     ingredients,
     steps,
     ...(notes && notes.length ? { notes } : {}),
