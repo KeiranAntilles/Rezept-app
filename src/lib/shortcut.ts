@@ -4,6 +4,7 @@
  * Einrichtung: siehe README, Abschnitt „iPad: System-Timer über Kurzbefehle“.
  */
 import { createStore } from './store';
+import { registerSystemTimer } from './systemTimer';
 
 export interface ShortcutSettings {
   enabled: boolean;
@@ -25,6 +26,7 @@ export function initShortcutSettings() {
     /* ignorieren */
   }
   shortcutSettings.subscribe((s) => localStorage.setItem(KEY, JSON.stringify(s)));
+  registerShortcutTimer();
 }
 
 /** URL, die den Kurzbefehl mit der Dauer in Sekunden als Texteingabe startet. */
@@ -38,8 +40,14 @@ export function isAppleTouchDevice(ua = navigator.userAgent, touchPoints = navig
   return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
 }
 
-export function runSystemTimer(durationSec: number) {
-  const s = shortcutSettings.get();
-  if (!s.enabled) return;
-  window.location.href = buildShortcutUrl(s.name, durationSec);
+/** Kurzbefehle als System-Timer-Umsetzung anmelden. Abbrechen ist über Kurzbefehle nicht möglich. */
+export function registerShortcutTimer() {
+  registerSystemTimer({
+    name: 'kurzbefehle',
+    isEnabled: () => shortcutSettings.get().enabled,
+    schedule: (t) => {
+      window.location.href = buildShortcutUrl(shortcutSettings.get().name, Math.max(1, (t.endsAt - Date.now()) / 1000));
+    },
+    cancel: () => {},
+  });
 }
