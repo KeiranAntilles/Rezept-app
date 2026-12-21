@@ -6,7 +6,8 @@ export type Route =
   | { name: 'schedule'; id: string }
   | { name: 'cook'; id: string; n: number }
   | { name: 'import' }
-  | { name: 'info' };
+  | { name: 'info' }
+  | { name: 'drive' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -18,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'rezept' && parts[1]) return { name: 'recipe', id: parts[1] };
   if (parts[0] === 'import') return { name: 'import' };
   if (parts[0] === 'info') return { name: 'info' };
+  if (parts[0] === 'drive') return { name: 'drive' };
   return { name: 'list' };
 }
 
@@ -36,4 +38,5 @@ export const href = {
   schedule: (id: string) => `#/rezept/${encodeURIComponent(id)}/zeitplan`,
   import: () => '#/import',
   info: () => '#/info',
+  drive: () => '#/drive',
 };
