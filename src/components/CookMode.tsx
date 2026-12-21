@@ -1,28 +1,40 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Recipe } from '../lib/schema';
 import { useStore } from '../lib/store';
-import { progress, getProgress, updateProgress, goTo, setDone, nextOpenIndex, resetProgress } from '../lib/progress';
+import { progress, getProgress, updateProgress, goTo, setDone, nextOpenIndex, resetProgress, startSession, setSessionServings } from '../lib/progress';
 import { detectSwipe } from '../lib/swipe';
 import { keepScreenOn, releaseScreen, wakeState } from '../lib/wakeLock';
-import { loadServings } from '../data/recipes';
+import { saveServings } from '../data/recipes';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
 import { formatDurationRange } from '../lib/duration';
 import { formatWindow } from '../lib/timefmt';
 import { href } from '../lib/router';
 import { StepContent, StepTimers } from './StepParts';
 import { useSchedule } from './SchedulePlanner';
+import { SessionSwitcher, sessionServings, sessionTitle } from './Sessions';
+import { RoomTempControl, TempBadge } from './RoomTempControl';
 
-export function CookMode({ recipe }: { recipe: Recipe }) {
+export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recipe; session?: string; n?: number }) {
   useStore(progress);
   const wake = useStore(wakeState);
   const stepIds = recipe.steps.map((s) => s.id);
-  const prog = getProgress(recipe.id, stepIds);
+  const prog = getProgress(session, stepIds);
+  const title = sessionTitle(recipe.title, n);
   const idx = prog.current;
   const step = recipe.steps[idx];
   const isDone = prog.done.includes(step.id);
   const allDone = prog.done.length === stepIds.length;
-  const factor = scaleFactor(recipe.base_servings, loadServings(recipe));
-  const { now, schedule } = useSchedule(recipe);
+  const servings = sessionServings(recipe, n, progress.get()[session]);
+  const factor = scaleFactor(recipe.base_servings, servings);
+  const changeServings = (v: number) => {
+    const next = Math.max(1, Math.min(999, Math.round(v)));
+    if (n > 1) setSessionServings(session, stepIds, next);
+    else {
+      saveServings(recipe.id, next);
+      progress.set({ ...progress.get() }); // neu zeichnen
+    }
+  };
+  const { now, schedule } = useSchedule(recipe, session);
   const slot = schedule.steps[idx];
   const hasTimes = schedule.steps.some((s) => s.hasDuration);
 
@@ -35,27 +47,28 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
     return () => releaseScreen();
   }, []);
 
-  // beim ersten Öffnen zum ersten offenen Schritt springen
+  // beim ersten Öffnen: Durchgang als laufend merken und zum ersten offenen Schritt springen
   useEffect(() => {
-    const p = getProgress(recipe.id, stepIds);
+    startSession(session, stepIds);
+    const p = getProgress(session, stepIds);
     if (p.done.includes(stepIds[p.current])) {
-      updateProgress(recipe.id, stepIds, (q) => goTo(q, nextOpenIndex(stepIds, q.done, q.current), stepIds.length, Date.now()));
+      updateProgress(session, stepIds, (q) => goTo(q, nextOpenIndex(stepIds, q.done, q.current), stepIds.length, Date.now()));
     }
-  }, [recipe.id]);
+  }, [session]);
 
   const go = (i: number) => {
-    updateProgress(recipe.id, stepIds, (p) => goTo(p, i, stepIds.length, Date.now()));
+    updateProgress(session, stepIds, (p) => goTo(p, i, stepIds.length, Date.now()));
     window.scrollTo(0, 0);
   };
   const prev = () => go(idx - 1);
   const next = () => go(idx + 1);
   const doneAndNext = () => {
-    updateProgress(recipe.id, stepIds, (p) => setDone(p, step.id, true, Date.now()));
+    updateProgress(session, stepIds, (p) => setDone(p, step.id, true, Date.now()));
     const done = [...new Set([...prog.done, step.id])];
     if (done.length === stepIds.length) return setFinished(true);
     go(nextOpenIndex(stepIds, done, idx + 1));
   };
-  const undo = () => updateProgress(recipe.id, stepIds, (p) => setDone(p, step.id, false, Date.now()));
+  const undo = () => updateProgress(session, stepIds, (p) => setDone(p, step.id, false, Date.now()));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,11 +99,12 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
         <div class="cook-finished">
           <div class="cook-finished-icon">🎉</div>
           <h1>Fertig!</h1>
-          <p class="lead">Alle Schritte von „{recipe.title}“ sind erledigt. Guten Appetit!</p>
+          <p class="lead">Alle Schritte von „{title}“ sind erledigt. Guten Appetit!</p>
           <div class="step-actions">
             <a class="btn primary" href={href.recipe(recipe.id)}>Zurück zum Rezept</a>
-            <button class="btn" onClick={() => { resetProgress(recipe.id); setFinished(false); }}>Noch einmal von vorn</button>
+            <button class="btn" onClick={() => { resetProgress(session); startSession(session, stepIds); setFinished(false); }}>Noch einmal von vorn</button>
           </div>
+          <SessionSwitcher current={session} />
         </div>
       </div>
     );
@@ -99,8 +113,9 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
   return (
     <div class="cook">
       <header class="cook-top">
-        <a class="icon-btn" href={href.recipe(recipe.id)} aria-label="Kochmodus beenden" title="Beenden">✕</a>
+        <a class="icon-btn" href={href.recipe(recipe.id)} aria-label="Kochmodus schließen" title="Schließen (der Fortschritt bleibt erhalten)">✕</a>
         <div class="cook-pos">
+          {n > 1 && <span class="cook-session">{title}</span>}
           <strong>Schritt {idx + 1}</strong> von {stepIds.length}
           <span class={`wake wake-${wake}`} title="Bildschirm">
             {wake === 'an' ? '☀ bleibt an' : wake === 'nicht-unterstuetzt' ? 'Bildschirm geht evtl. aus' : ''}
@@ -108,6 +123,8 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
         </div>
         <button class="btn cook-ing-btn" onClick={() => setSheet('')}>Zutaten</button>
       </header>
+
+      <SessionSwitcher current={session} />
 
       <nav class="cook-dots" aria-label="Schritte">
         {recipe.steps.map((s, i) => (
@@ -125,12 +142,14 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
           <span class={`badge ${step.type}`}>{step.type === 'aktiv' ? 'Aktiv' : 'Warten'}</span>
           {step.duration_min && <span class="badge">{formatDurationRange(step.duration_min, step.duration_max)}</span>}
           {step.repeat && step.repeat > 1 && <span class="badge">{step.repeat}×</span>}
+          <TempBadge step={step} />
           {hasTimes && slot && <span class="badge">🕒 {formatWindow(slot.start.from, slot.start.to, now)}</span>}
           {isDone && <span class="badge done-badge">✓ erledigt</span>}
         </div>
         <h1 class="cook-title">{step.title}</h1>
         <StepContent recipe={recipe} step={step} factor={factor} onIngredient={(id) => setSheet(id)} class="cook-content" />
-        <StepTimers recipe={recipe} step={step} big />
+        {step.temp && <RoomTempControl recipe={recipe} compact />}
+        <StepTimers recipe={recipe} step={step} big session={session} sessionTitle={title} />
         {isDone && <button class="link-btn" onClick={undo}>Haken entfernen</button>}
       </main>
 
@@ -148,6 +167,11 @@ export function CookMode({ recipe }: { recipe: Recipe }) {
             <div class="sheet-head">
               <h2>Zutaten</h2>
               <button class="icon-btn" onClick={() => setSheet(null)} aria-label="Schließen">✕</button>
+            </div>
+            <div class="servings small">
+              <button class="round-btn" onClick={() => changeServings(servings - 1)} aria-label="Weniger" disabled={servings <= 1}>−</button>
+              <span class="servings-value"><strong>{servings}</strong> {recipe.servings_unit}</span>
+              <button class="round-btn" onClick={() => changeServings(servings + 1)} aria-label="Mehr">+</button>
             </div>
             <ul class="ingredients">
               {recipe.ingredients.map((i) => (

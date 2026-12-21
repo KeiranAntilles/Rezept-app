@@ -10,7 +10,9 @@ import { formatWindow, startOfDay } from '../lib/timefmt';
 import { isSpan } from '../lib/schedule';
 import { useStore } from '../lib/store';
 import { progress, getProgress, updateProgress, resetProgress, toggleDone } from '../lib/progress';
-import { href } from '../lib/router';
+import { CookButtons } from './Sessions';
+import { RoomTempControl } from './RoomTempControl';
+import { CategoryLine } from './CategoryEditor';
 
 export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
   const [servings, setServings] = useState(() => loadServings(recipe));
@@ -39,11 +41,8 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
       <h1>{recipe.title}</h1>
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {recipe.source && <SourceLine source={recipe.source} />}
-      <div class="step-actions">
-        <a class="btn primary cook-btn" href={href.cook(recipe.id)}>
-          👩‍🍳 {doneCount > 0 && doneCount < stepIds.length ? `Weiterkochen (${doneCount}/${stepIds.length})` : 'Kochmodus starten'}
-        </a>
-      </div>
+      <CategoryLine recipeId={recipe.id} />
+      <CookButtons recipe={recipe} />
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
 
       <section class="card">
@@ -96,6 +95,7 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
           <button class="link-btn" onClick={() => resetProgress(recipe.id)}>Abhaken zurücksetzen</button>
         </p>
       )}
+      <RoomTempControl recipe={recipe} />
       {hasTimes && (
         <SchedulePlanner
           key={recipe.id}

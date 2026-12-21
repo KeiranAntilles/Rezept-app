@@ -56,3 +56,48 @@ describe('Wischen', () => {
     expect(detectSwipe(-200, 0, 1500)).toBeNull();
   });
 });
+
+describe('Kochdurchgänge', () => {
+  it('Schlüssel: Durchgang 1 = Rezept-ID, weitere mit ~n', () => {
+    expect(P.sessionKey('krapfen')).toBe('krapfen');
+    expect(P.sessionKey('krapfen', 2)).toBe('krapfen~2');
+    expect(P.parseSessionKey('krapfen~3')).toEqual({ recipeId: 'krapfen', n: 3 });
+    expect(P.parseSessionKey('krapfen')).toEqual({ recipeId: 'krapfen', n: 1 });
+    expect(P.parseSessionKey('a~b')).toEqual({ recipeId: 'a~b', n: 1 });
+  });
+
+  it('läuft, wenn begonnen und nicht fertig', () => {
+    expect(P.isRunning(P.empty(t0), ids)).toBe(false);
+    expect(P.isRunning({ ...P.empty(t0), startedAt: t0 }, ids)).toBe(true);
+    expect(P.isRunning({ ...P.empty(t0), done: ['s1'] }, ids)).toBe(true);
+    expect(P.isRunning({ ...P.empty(t0), startedAt: t0, done: ids }, ids)).toBe(false);
+  });
+
+  it('vergibt die kleinste freie Nummer', () => {
+    const run = { ...P.empty(t0), startedAt: t0 };
+    expect(P.nextSessionNumber({}, 'k', ids)).toBe(1);
+    expect(P.nextSessionNumber({ k: run }, 'k', ids)).toBe(2);
+    expect(P.nextSessionNumber({ k: run, 'k~2': run }, 'k', ids)).toBe(3);
+    expect(P.nextSessionNumber({ 'k~2': run }, 'k', ids)).toBe(1);
+    expect(P.nextSessionNumber({ k: { ...run, done: ids }, other: run }, 'k', ids)).toBe(1);
+  });
+
+  it('listet laufende Durchgänge mehrerer Rezepte, in Startreihenfolge', () => {
+    const map: P.ProgressMap = {
+      'k~2': { ...P.empty(t0), startedAt: t0 + 10 },
+      k: { ...P.empty(t0), startedAt: t0 },
+      brot: { ...P.empty(t0), done: ['b1'], updatedAt: t0 + 5 },
+      weg: { ...P.empty(t0), startedAt: t0 },
+      fertig: { ...P.empty(t0), startedAt: t0, done: ['f1'] },
+    };
+    const steps: Record<string, string[]> = { k: ids, brot: ['b1', 'b2'], fertig: ['f1'] };
+    const list = P.runningSessions(map, (id) => steps[id]);
+    expect(list.map((s) => s.key)).toEqual(['k', 'brot', 'k~2']);
+    expect(list[2]).toMatchObject({ recipeId: 'k', n: 2 });
+  });
+
+  it('behält Startzeit und Portionen beim Speichern', () => {
+    const map = { 'k~2': { ...P.empty(t0), startedAt: t0, servings: 7 } };
+    expect(P.deserialize(P.serialize(map), t0 + 1)).toEqual(map);
+  });
+});

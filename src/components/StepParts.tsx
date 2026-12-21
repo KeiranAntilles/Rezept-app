@@ -3,7 +3,7 @@ import { tokenizeContent } from '../lib/scale';
 import { formatClock, formatDuration } from '../lib/duration';
 import { useStore } from '../lib/store';
 import { timers, now, start, restart, remove } from '../lib/timerStore';
-import { isExpired, remainingMs } from '../lib/timers';
+import { isExpired, remainingMs, timerSession } from '../lib/timers';
 
 /** Schritttext mit skalierten, antippbaren Zutaten. */
 export function StepContent({ recipe, step, factor, onIngredient, class: cls = 'step-content' }: {
@@ -32,13 +32,27 @@ export function StepContent({ recipe, step, factor, onIngredient, class: cls = '
 }
 
 /** Laufende Timer des Schritts und Knöpfe zum Starten. */
-export function StepTimers({ recipe, step, big = false }: { recipe: Recipe; step: Step; big?: boolean }) {
+export function StepTimers({ recipe, step, big = false, session = recipe.id, sessionTitle = recipe.title }: {
+  recipe: Recipe;
+  step: Step;
+  big?: boolean;
+  /** Kochdurchgang, zu dem die Timer gehören (Standard: Durchgang 1) */
+  session?: string;
+  sessionTitle?: string;
+}) {
   const all = useStore(timers);
   const n = useStore(now);
-  const mine = all.filter((t) => t.recipeId === recipe.id && t.stepId === step.id);
+  const mine = all.filter((t) => timerSession(t) === session && t.stepId === step.id);
   const durations = [step.duration_min, step.duration_max].filter((d): d is number => !!d);
   const startWith = (sec: number) =>
-    start({ recipeId: recipe.id, recipeTitle: recipe.title, stepId: step.id, label: step.title, durationSec: sec });
+    start({
+      recipeId: recipe.id,
+      recipeTitle: sessionTitle,
+      ...(session !== recipe.id ? { sessionKey: session } : {}),
+      stepId: step.id,
+      label: step.title,
+      durationSec: sec,
+    });
 
   return (
     <>

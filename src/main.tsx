@@ -7,12 +7,14 @@ import { installAudioUnlock } from './lib/alarm';
 import { initTheme } from './lib/theme';
 import { initShortcutSettings } from './lib/shortcut';
 import { initProgress } from './lib/progress';
+import { initRoomTemp } from './lib/roomTemp';
 import './styles.css';
 
 initTheme();
 initShortcutSettings();
 initRecipes();
 initProgress();
+initRoomTemp();
 initTimers();
 installAudioUnlock();
 registerSW({ immediate: true });

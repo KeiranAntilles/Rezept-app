@@ -3,6 +3,7 @@ import { formatDurationRange } from '../lib/duration';
 import { StepContent, StepTimers } from './StepParts';
 import type { ScheduledStep } from '../lib/schedule';
 import { isNight } from '../lib/schedule';
+import { TempBadge } from './RoomTempControl';
 
 interface Props {
   recipe: Recipe;
@@ -35,6 +36,7 @@ export function StepCard({ recipe, step, index, factor, slot, when, onExport, do
         <span class={`badge ${step.type}`}>{step.type === 'aktiv' ? 'Aktiv' : 'Warten'}</span>
         {step.duration_min && <span class="badge">{formatDurationRange(step.duration_min, step.duration_max)}</span>}
         {step.repeat && step.repeat > 1 && <span class="badge">{step.repeat}×</span>}
+        <TempBadge step={step} />
       </div>
       <StepContent recipe={recipe} step={step} factor={factor} onIngredient={flashIngredient} />
       <StepTimers recipe={recipe} step={step} />

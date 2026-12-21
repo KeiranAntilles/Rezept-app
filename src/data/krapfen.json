@@ -5,6 +5,8 @@
   "description": "Flaumige Krapfen mit Marillenmarmelade. Der Teig reift über Nacht im Kühlschrank, dadurch lässt sich das Backen gut auf den nächsten Tag legen.",
   "base_servings": 14,
   "servings_unit": "Stück",
+  "category": "Backen",
+  "subcategory": "Gebäck",
   "tags": ["Hefeteig", "Frittiert", "Fasching"],
   "ingredients": [
     { "id": "0001", "name": "Weizenmehl Type 550", "amount": 500, "unit": "g", "group": "Teig" },

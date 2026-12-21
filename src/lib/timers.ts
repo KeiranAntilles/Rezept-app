@@ -8,6 +8,8 @@ export interface Timer {
   id: string;
   recipeId: string;
   recipeTitle: string;
+  /** Kochdurchgang (siehe progress.ts). Fehlt bei älteren Timern = Durchgang 1 (Rezept-ID). */
+  sessionKey?: string;
   stepId: string;
   label: string;
   durationSec: number;
@@ -22,6 +24,7 @@ export interface Timer {
 export interface StartArgs {
   recipeId: string;
   recipeTitle: string;
+  sessionKey?: string;
   stepId: string;
   label: string;
   durationSec: number;
@@ -59,6 +62,11 @@ export function addTime(list: Timer[], id: string, sec: number, now: number): Ti
     const base = Math.max(t.endsAt, now);
     return { ...t, endsAt: base + sec * 1000, firedAt: null, acknowledged: false };
   });
+}
+
+/** Zu welchem Kochdurchgang ein Timer gehört. */
+export function timerSession(t: Pick<Timer, 'recipeId' | 'sessionKey'>): string {
+  return t.sessionKey ?? t.recipeId;
 }
 
 export function removeTimer(list: Timer[], id: string): Timer[] {
@@ -143,6 +151,7 @@ export function deserialize(raw: string | null, now: number): Timer[] {
     .map((t) => ({
       ...t,
       recipeTitle: typeof t.recipeTitle === 'string' ? t.recipeTitle : '',
+      ...(typeof t.sessionKey === 'string' && t.sessionKey ? { sessionKey: t.sessionKey } : { sessionKey: undefined }),
       firedAt: typeof t.firedAt === 'number' ? t.firedAt : null,
       acknowledged: t.acknowledged === true,
     }))

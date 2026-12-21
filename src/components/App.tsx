@@ -1,3 +1,4 @@
+import { useMemo } from 'preact/hooks';
 import { useStore } from '../lib/store';
 import { route, href } from '../lib/router';
 import { recipes } from '../data/recipes';
@@ -8,11 +9,16 @@ import { RecipeView } from './RecipeView';
 import { ImportView } from './ImportView';
 import { InfoView } from './InfoView';
 import { CookMode } from './CookMode';
+import { roomTemp, applyRoomTemp } from '../lib/roomTemp';
+import { sessionKey } from '../lib/progress';
 
 export function App() {
   const r = useStore(route);
-  const list = useStore(recipes);
+  const raw = useStore(recipes);
   const t = useStore(theme);
+  const temp = useStore(roomTemp);
+  // Gehzeiten an die eingestellte Raumtemperatur anpassen (Zeitplan, Timer und Anzeige)
+  const list = useMemo(() => raw.map((r) => applyRoomTemp(r, temp)), [raw, temp]);
 
   let page;
   if (r.name === 'recipe') {
@@ -21,7 +27,7 @@ export function App() {
   } else if (r.name === 'cook') {
     const recipe = list.find((x) => x.id === r.id);
     // Kochmodus ohne Kopfzeile, Timerleiste bleibt
-    if (recipe) return (<><TimerBar /><CookMode recipe={recipe} /></>);
+    if (recipe) return (<><TimerBar /><CookMode key={`${r.id}~${r.n}`} recipe={recipe} session={sessionKey(recipe.id, r.n)} n={r.n} /></>);
     page = <NotFound />;
   } else if (r.name === 'schedule') {
     const recipe = list.find((x) => x.id === r.id);
