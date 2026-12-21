@@ -116,3 +116,17 @@ describe('Quelle Buch', () => {
     expect(validateRecipe({ ...base, source: { name: 'X', isbn: 'keine' } }).recipe?.source).toEqual({ name: 'X' });
   });
 });
+
+describe('Neue Felder', () => {
+  const base = { title: 'X', base_servings: 1, ingredients: [] };
+  it('liest Kategorie und room_temp_ref', () => {
+    const v = validateRecipe({ ...base, category: 'Backen › Brot', steps: [{ title: 'Gare', content: '', type: 'warten', duration_min: 60, room_temp_ref: 24 }] });
+    expect(v.ok).toBe(true);
+    expect(v.recipe).toMatchObject({ category: 'Backen', subcategory: 'Brot' });
+    expect(v.recipe!.steps[0].room_temp_ref).toBe(24);
+  });
+  it('meldet eine ungültige Bezugstemperatur', () => {
+    const v = validateRecipe({ ...base, steps: [{ title: 'Gare', content: '', room_temp_ref: 'warm' }] });
+    expect(v.errors[0]).toContain('room_temp_ref');
+  });
+});

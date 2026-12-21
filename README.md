@@ -35,6 +35,21 @@ Im Rezept oben auf **👩‍🍳 Kochmodus starten** tippen.
 - **Bildschirm bleibt an**, solange der Kochmodus offen ist („☀ bleibt an“ oben). Das klappt auf Android, am PC und auf dem iPad ab iPadOS 18.4.
 - Der Fortschritt (abgehakte Schritte, aktueller Schritt) bleibt **nur auf diesem Gerät** gespeichert, auch nach Neuladen. Nach zwei Wochen ohne Änderung wird er verworfen. „Abhaken zurücksetzen“ in der Rezeptansicht fängt neu an.
 
+## Mehrere Rezepte gleichzeitig
+
+- **Verschiedene Rezepte:** Einfach im nächsten Rezept den Kochmodus starten. Oben im Kochmodus erscheint dann eine Leiste mit allen laufenden Rezepten, ein Tipp wechselt hin und her. Klingelt ein Timer, wird sein Rezept in der Leiste rot (⏰).
+- **Dasselbe Rezept mehrmals** (z. B. zwei Ladungen Krapfen versetzt): In der Rezeptansicht **＋ Noch einmal parallel kochen** tippen. Jeder Durchgang hat eigene Haken, eigene Timer und eine eigene Portionszahl (im Kochmodus unter „Zutaten“). Weitere Durchgänge heißen „(2)“, „(3)“ …
+- Auf der Startseite steht **Läuft gerade** mit allen offenen Durchgängen. ✕ beendet einen Durchgang.
+- Bei Timern aus mehreren Rezepten steht der Rezeptname in der Timerleiste.
+
+## Gehzeit nach Raumtemperatur
+
+Bei Hefeteig stellst du die **🌡 Raumtemperatur** ein (in der Rezeptansicht über der Zubereitung oder im Kochmodus beim Gehschritt). Je 5 °C wärmer halbiert sich die Gehzeit, je 5 °C kälter verdoppelt sie sich. Zeitplan und Timer rechnen automatisch mit der angepassten Zeit, die Zeit aus dem Rezept steht daneben. Kühlschrankgare bleibt unverändert. Die Einstellung gilt für alle Rezepte auf diesem Gerät. Welche Schritte betroffen sind, steht in [docs/rezeptformat.md](docs/rezeptformat.md#gehzeit-und-raumtemperatur).
+
+## Rezeptliste nach Kategorien
+
+Die Liste ist nach Kategorien gruppiert (Kochen, Backen › Kuchen, Backen › Brot, Eis …). Die Knöpfe über der Liste filtern. Die Kategorie steht im Rezept (`category`, `subcategory`). Fehlt sie, rät die App aus Tags und Titel. Ändern geht in der Rezeptansicht mit einem Tipp auf 🏷.
+
 ## Rezeptformat
 
 Siehe [docs/rezeptformat.md](docs/rezeptformat.md), dort steht auch ein Prompt-Baustein für einen KI-Chat.

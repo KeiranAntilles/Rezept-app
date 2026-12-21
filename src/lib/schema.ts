@@ -32,6 +32,26 @@ export interface Step {
   type: StepType;
   /** Wie oft der Schritt wiederholt wird (z. B. 3 Ladungen frittieren). Standard: 1. */
   repeat?: number;
+  /**
+   * Gehzeit hängt von der Raumtemperatur ab: Bezugstemperatur in °C, für die die Dauer gilt
+   * (je 5 °C wärmer halb so lang, je 5 °C kälter doppelt so lang). false = nie anpassen,
+   * auch wenn die App den Schritt sonst selbst als Gehzeit erkennen würde.
+   */
+  room_temp_ref?: number | false;
+  /** Nur zur Laufzeit: Angaben zur Anpassung an die Raumtemperatur (siehe lib/roomTemp.ts). */
+  temp?: StepTempInfo;
+}
+
+export interface StepTempInfo {
+  /** Bezugstemperatur in °C */
+  ref: number;
+  /** eingestellte Raumtemperatur in °C */
+  room: number;
+  /** Faktor auf die Dauer (1 = unverändert) */
+  factor: number;
+  /** ursprüngliche Dauern aus dem Rezept */
+  orig_min?: number;
+  orig_max?: number;
 }
 
 export interface Recipe {
@@ -43,6 +63,10 @@ export interface Recipe {
   /** z. B. "Stück", "Portionen". Standard: "Portionen". */
   servings_unit?: string;
   tags?: string[];
+  /** Art des Rezepts für die Liste, z. B. "Backen", "Kochen", "Eis". Frei wählbar. */
+  category?: string;
+  /** Optionale Unterteilung, z. B. "Kuchen" oder "Brot" bei "Backen". */
+  subcategory?: string;
   /** Herkunft des Rezepts. */
   source?: RecipeSource;
   ingredients: Ingredient[];
@@ -182,6 +206,9 @@ export function validateRecipe(input: unknown): ValidationResult {
       const repeat = raw.repeat;
       if (repeat !== undefined && !(Number.isInteger(repeat) && (repeat as number) >= 1))
         errors.push(`${where}: „repeat“ muss eine ganze Zahl ≥ 1 sein.`);
+      const rt = raw.room_temp_ref;
+      if (rt !== undefined && rt !== null && rt !== false && !(typeof rt === 'number' && Number.isFinite(rt) && rt >= 0 && rt <= 50))
+        errors.push(`${where}: „room_temp_ref“ muss eine Temperatur in °C (z. B. 22) oder false sein.`);
       steps.push({
         id,
         title: String(raw.title ?? ''),
@@ -190,6 +217,7 @@ export function validateRecipe(input: unknown): ValidationResult {
         ...(isPosNum(dmin) ? { duration_min: dmin } : {}),
         ...(isPosNum(dmax) && isPosNum(dmin) && dmax > dmin ? { duration_max: dmax } : {}),
         ...(typeof repeat === 'number' && repeat > 1 ? { repeat } : {}),
+        ...(rt === false ? { room_temp_ref: false as const } : typeof rt === 'number' && Number.isFinite(rt) ? { room_temp_ref: rt } : {}),
       });
     });
   }
@@ -202,6 +230,7 @@ export function validateRecipe(input: unknown): ValidationResult {
   if (errors.length) return { ok: false, errors };
 
   const title = String(input.title).trim();
+  const cat = normalizeCategory(input.category, input.subcategory);
   const recipe: Recipe = {
     schema_version: 1,
     id: isNonEmptyStr(input.id) ? slugify(input.id) : slugify(title),
@@ -210,12 +239,37 @@ export function validateRecipe(input: unknown): ValidationResult {
     base_servings: input.base_servings as number,
     servings_unit: isNonEmptyStr(input.servings_unit) ? input.servings_unit : 'Portionen',
     ...(Array.isArray(input.tags) ? { tags: input.tags.filter(isNonEmptyStr) } : {}),
+    ...(cat.category ? { category: cat.category } : {}),
+    ...(cat.subcategory ? { subcategory: cat.subcategory } : {}),
     ...(normalizeSource(input.source) ? { source: normalizeSource(input.source) } : {}),
     ingredients,
     steps,
     ...(notes && notes.length ? { notes } : {}),
   };
   return { ok: true, errors: [], recipe };
+}
+
+/**
+ * Kategorie säubern. „Backen › Kuchen“, „Backen > Kuchen“ oder „Backen/Kuchen“ im Feld category
+ * werden in Kategorie und Unterkategorie aufgeteilt. Erster Buchstabe groß.
+ */
+export function normalizeCategory(category: unknown, subcategory?: unknown): { category?: string; subcategory?: string } {
+  const clean = (v: unknown) => (isNonEmptyStr(v) ? capitalize(v.trim().replace(/\s+/g, ' ')) : undefined);
+  let cat = isNonEmptyStr(category) ? category.trim() : undefined;
+  let sub = clean(subcategory);
+  if (cat) {
+    const parts = cat.split(/\s*(?:›|>|\/|»)\s*/).filter(Boolean);
+    if (parts.length > 1) {
+      cat = parts[0];
+      sub = sub ?? clean(parts.slice(1).join(' '));
+    }
+  }
+  const c = clean(cat);
+  return c ? { category: c, ...(sub ? { subcategory: sub } : {}) } : {};
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toLocaleUpperCase('de') + s.slice(1);
 }
 
 /** Parst JSON-Text (auch mit ```json-Codeblock drumherum, wie ihn KI-Chats ausgeben). */

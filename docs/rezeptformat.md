@@ -12,6 +12,8 @@ Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt später jede Datei e
   "description": "Kurzbeschreibung in ein bis drei Sätzen.",   // optional
   "base_servings": 14,                 // Menge, auf die sich alle Zutatenmengen beziehen
   "servings_unit": "Stück",            // optional, Standard "Portionen"
+  "category": "Backen",               // empfohlen: Art des Rezepts für die Liste
+  "subcategory": "Gebäck",             // optional: Unterteilung, z. B. "Kuchen", "Brot"
   "tags": ["Hefeteig", "Frittiert"],   // optional
   "source": {                          // empfohlen: Herkunft des Rezepts
     "name": "Titel des Buchs oder Name der Website",
@@ -30,6 +32,12 @@ Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt später jede Datei e
 ### Quelle (`source`)
 
 Alle Felder sind optional, aber mindestens `name` oder `url` sollte gesetzt sein, wenn das Rezept nicht von dir stammt. Für **Webrezepte** reicht die `url`. Für **Bücher** Titel (`name`), `author`, `isbn` und `page`, damit du das Rezept im Buch wiederfindest. Die App zeigt die Quelle unter dem Titel, ein Link öffnet das Original. Kurzform: `"source": "https://…"` oder `"source": "Buchtitel"`. Beim Einfügen in der App kannst du die Quelle auch in einem eigenen Feld ergänzen, falls sie im JSON fehlt.
+
+### Kategorie (`category`, `subcategory`)
+
+Die Rezeptliste ist danach gruppiert und lässt sich mit Knöpfen filtern. Übliche Kategorien: `"Kochen"`, `"Backen"`, `"Dessert"`, `"Eis"`, `"Getränke"`. Neue Kategorien entstehen einfach durch Hinschreiben, z. B. `"Einmachen"`. Unterkategorien gliedern weiter, etwa bei Backen `"Kuchen"`, `"Brot"`, `"Gebäck"`, `"Plätzchen"`. Kurzform: `"category": "Backen › Kuchen"` (auch `>` oder `/`).
+
+Fehlt die Kategorie, rät die App sie aus Tags und Titel („Kuchen“, „Brot“, „Suppe“ …), sonst steht das Rezept unter „Sonstiges“. In der Rezeptansicht lässt sich die Kategorie mit einem Tipp auf 🏷 ändern.
 
 ### Zutaten (`ingredients`)
 
@@ -56,6 +64,16 @@ Gerundet wird beim Umrechnen so: g und ml ab 10 auf ganze Zahlen, darunter auf e
 | `duration_min` | nein | Dauer in **Sekunden**. Bei einer Spanne die untere Grenze. |
 | `duration_max` | nein | Obere Grenze in **Sekunden**, nur bei Spannen (z. B. Gare 75–90 Min.). |
 | `repeat` | nein | Wie oft der Schritt hintereinander gemacht wird (z. B. `3` Ladungen frittieren). Der Zeitplan rechnet die Dauer mal `repeat`. |
+| `room_temp_ref` | nein | Gehzeit hängt von der Raumtemperatur ab: Temperatur in °C, für die die Dauer gilt, z. B. `22`. `false` = nie anpassen. |
+
+#### Gehzeit und Raumtemperatur
+
+Hefeteig geht in warmer Küche schneller. Faustregel: **je 5 °C wärmer halb so lang, je 5 °C kälter doppelt so lang**, stufenlos dazwischen. Die Raumtemperatur stellst du in der Rezeptansicht oder im Kochmodus ein (🌡). Zeitplan, Timer und angezeigte Dauern rechnen dann mit der angepassten Zeit, die Rezeptzeit steht daneben.
+
+Welche Schritte angepasst werden:
+- Schritte mit `"room_temp_ref": 22` (oder einer anderen Bezugstemperatur).
+- Ohne Angabe erkennt die App Gehschritte selbst: Das Rezept hat einen Tag oder eine Zutat mit „Hefe“, der Schritt ist `"warten"`, und im Titel oder Text steht „Raumtemperatur“, aber nicht „Kühlschrank“. Bezug ist dann 22 °C.
+- Kühlschrankgare und Backzeiten bleiben unverändert.
 
 Umrechnung: 1 Min. = 60, 1 Std. = 3600. Beispiele: 4½ Min. = `270`, 2½ Std. = `9000`, 12 Std. = `43200`.
 
@@ -84,13 +102,15 @@ Schema:
   "description": "1–3 Sätze",
   "base_servings": Zahl,
   "servings_unit": "Portionen" | "Stück" | …,
+  "category": "Kochen" | "Backen" | "Dessert" | "Eis" | "Getränke" | …,
+  "subcategory": "optional, z. B. Kuchen, Brot, Gebäck, Plätzchen",
   "tags": ["…"],
   "source": { "name": "Buchtitel oder Website", "url": "https://… (bei Webrezepten)", "author": "…", "isbn": "… (bei Büchern)", "page": "… (bei Büchern)", "note": "optional: Abwandlungen" },
   "ingredients": [
     { "id": "0001", "name": "…", "amount": Zahl oder null, "unit": "g" | "ml" | "l" | "EL" | "TL" | "Päckchen" | "Prise" | "" , "note": "optional", "scalable": true, "group": "optional" }
   ],
   "steps": [
-    { "id": "s1", "title": "kurz", "content": "Text mit {0001}-Platzhaltern", "type": "aktiv" | "warten", "duration_min": Sekunden, "duration_max": Sekunden (nur bei Spannen), "repeat": Zahl (nur wenn > 1) }
+    { "id": "s1", "title": "kurz", "content": "Text mit {0001}-Platzhaltern", "type": "aktiv" | "warten", "duration_min": Sekunden, "duration_max": Sekunden (nur bei Spannen), "repeat": Zahl (nur wenn > 1), "room_temp_ref": Zahl (nur bei Gehzeiten bei Raumtemperatur) }
   ],
   "notes": ["…"]
 }
@@ -102,6 +122,8 @@ Regeln:
 - Mengen im Text, die mit der Portionszahl skalieren, aber keine Zutat sind (z. B. Anzahl Teiglinge), als {~14 Stück} schreiben. Temperaturen, Stückgewichte und Zeiten normal ausschreiben.
 - Dauern immer in Sekunden. Spannen („12–18 Std.“) als duration_min und duration_max. Schritte ohne erkennbare Dauer: realistisch schätzen und in notes erwähnen, welche Dauern geschätzt sind.
 - type "warten", wenn man in dieser Zeit nichts tun muss (Gehen, Kühlen, Backen im Ofen ohne Eingreifen), sonst "aktiv".
+- "category" immer setzen: "Kochen" für Gerichte, "Backen" für Gebäck aus dem Ofen (dazu "subcategory" wie "Kuchen", "Brot", "Gebäck", "Plätzchen"), "Dessert", "Eis", "Getränke" oder eine andere passende Kategorie.
+- Gehzeiten von Hefe- oder Sauerteig bei Raumtemperatur: "room_temp_ref" auf die Temperatur setzen, für die die Zeit im Rezept gilt (steht keine da: 22). Nicht bei Kühlschrankgare.
 - Wiederholte Arbeitsgänge (z. B. in Ladungen backen) als ein Schritt mit "repeat".
 - Frittieröl und andere Mengen, die nicht von der Portionszahl abhängen: "scalable": false.
 - Tipps und Hinweise in "notes".

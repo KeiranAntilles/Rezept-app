@@ -102,3 +102,15 @@ describe('Wiederherstellung nach Neuladen', () => {
     expect(T.remainingMs(restored[0], morning)).toBe(3600_000);
   });
 });
+
+describe('Timer und Kochdurchgänge', () => {
+  it('ordnet Timer ihrem Durchgang zu, alte Timer dem ersten', () => {
+    expect(T.timerSession({ recipeId: 'k' })).toBe('k');
+    expect(T.timerSession({ recipeId: 'k', sessionKey: 'k~2' })).toBe('k~2');
+  });
+  it('behält den Durchgang nach Neuladen', () => {
+    const now = 1_800_000_000_000;
+    const list = T.startTimer([], { recipeId: 'k', recipeTitle: 'K (2)', sessionKey: 'k~2', stepId: 's1', label: 'x', durationSec: 60 }, now);
+    expect(T.deserialize(T.serialize(list), now)[0].sessionKey).toBe('k~2');
+  });
+});

@@ -9,14 +9,14 @@ import { useStore } from '../lib/store';
 import { now as nowStore } from '../lib/timerStore';
 
 /** Zeitplan-Zustand eines Rezepts (pro Gerät gemerkt). */
-export function useSchedule(recipe: Recipe) {
+export function useSchedule(recipe: Recipe, key: string = recipe.id) {
   const tick = useStore(nowStore);
   // „jetzt“ nur minütlich ändern, damit nicht ständig neu gerechnet wird
   const now = Math.floor(tick / 60_000) * 60_000;
-  const [prefs, setPrefsState] = useState<SchedulePrefs>(() => loadSchedulePrefs(recipe.id) ?? defaultPrefs(recipe, Date.now()));
+  const [prefs, setPrefsState] = useState<SchedulePrefs>(() => loadSchedulePrefs(key) ?? defaultPrefs(recipe, Date.now()));
   const setPrefs = (p: SchedulePrefs) => {
     setPrefsState(p);
-    saveSchedulePrefs(recipe.id, p);
+    saveSchedulePrefs(key, p);
   };
   const schedule = useMemo(() => computeSchedule(recipe, prefs.mode, prefs.anchor), [recipe, prefs.mode, prefs.anchor]);
   return { now, prefs, setPrefs, schedule };

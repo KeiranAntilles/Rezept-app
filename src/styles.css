@@ -183,7 +183,8 @@ a { color: var(--accent); }
 }
 .timer-progress { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .5s linear; }
 .timer-info { display: flex; flex-direction: column; text-decoration: none; color: var(--text); margin-right: auto; min-width: 0; }
-.timer-label { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 12em; }
+.timer-label { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18em; }
+.timer-recipe { font-weight: 400; }
 .timer-time { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .timer-actions { display: flex; gap: 4px; }
 .timer-chip.ringing { background: var(--ring); border-color: var(--ring); animation: pulse 1s infinite; }
@@ -320,3 +321,46 @@ a { color: var(--accent); }
 .sheet-head h2 { margin: 8px 0; }
 .ingredients li.highlight { background: var(--accent); color: var(--accent-text); }
 .ingredients li.highlight .muted { color: inherit; }
+
+/* ---------- Kochdurchgänge ---------- */
+.session-switcher { display: flex; gap: 8px; overflow-x: auto; padding: 6px 12px; -webkit-overflow-scrolling: touch; }
+.session-chip {
+  flex: 0 0 auto; display: flex; flex-direction: column; min-height: 44px; justify-content: center;
+  padding: 4px 12px; border-radius: var(--radius); border: 2px solid var(--border);
+  background: var(--surface-2); color: var(--text); text-decoration: none; font-size: .9rem;
+}
+.session-chip.current { border-color: var(--accent); background: var(--surface); font-weight: 700; }
+.session-chip.ringing { background: var(--ring); border-color: var(--ring); color: #fff; }
+.session-chip-title { max-width: 11em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-chip-meta { font-size: .75rem; opacity: .8; }
+.cook-session { display: block; font-weight: 700; font-size: .85rem; color: var(--accent); }
+.running h2 { margin-top: 0; }
+.running-list { list-style: none; margin: 0; padding: 0; }
+.running-list li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
+.running-list li:first-child { border-top: 0; }
+.running-list li.ringing .running-title { color: var(--ring); }
+.running-item { flex: 1; display: flex; flex-direction: column; padding: 10px 0; text-decoration: none; color: var(--text); min-width: 0; }
+.running-title { font-weight: 700; }
+
+/* ---------- Raumtemperatur ---------- */
+.roomtemp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.roomtemp-label { font-weight: 650; margin-right: auto; }
+.roomtemp-value { min-width: 4.5em; text-align: center; font-size: 1.15rem; }
+.roomtemp.compact .roomtemp-row { flex-wrap: nowrap; }
+.roomtemp.compact { margin: 12px 0; padding: 8px 12px; border: 1px dashed var(--border); border-radius: var(--radius); }
+.roomtemp p { margin: 8px 0 0; }
+.badge.temp { white-space: normal; }
+
+/* ---------- Kategorien ---------- */
+.category-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.category-filter .count { font-weight: 400; opacity: .75; margin-left: 2px; }
+.category-head { margin: 20px 0 6px; }
+.subcategory-head { margin: 12px 0 4px; font-size: 1rem; color: var(--muted); }
+.category-line { margin: 4px 0 8px; }
+.category-chip { font-weight: 500; }
+.category-form label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-weight: 650; }
+.category-form input { font: inherit; padding: 10px 12px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); color: var(--text); }
+.servings.small { margin: 0 0 8px; }
+.roomtemp .round-btn, .servings.small .round-btn { width: 48px; height: 48px; font-size: 1.5rem; }
+.roomtemp.card .roomtemp-row { justify-content: center; }
+.roomtemp.card .roomtemp-label { flex-basis: 100%; margin: 0; }
