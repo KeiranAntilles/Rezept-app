@@ -1,9 +1,58 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '../lib/store';
 import { shortcutSettings, isAppleTouchDevice, buildShortcutUrl, DEFAULT_SHORTCUT_NAME } from '../lib/shortcut';
+import { alarmStatus, askAlarmPermission, testAlarm } from '../lib/androidAlarm';
+import { isAndroidApp, TimerAlarm } from '../lib/native';
 import { notificationPermission, requestNotificationPermission, startRinging, stopRinging, showTimerNotification } from '../lib/alarm';
 
 export function InfoView() {
+  return isAndroidApp ? <AndroidInfo /> : <WebInfo />;
+}
+
+const TEST_SEC = 10;
+
+function AndroidInfo() {
+  const s = useStore(alarmStatus);
+  const [testing, setTesting] = useState(false);
+  const test = async () => {
+    await askAlarmPermission();
+    await testAlarm(TEST_SEC);
+    setTesting(true);
+    setTimeout(() => setTesting(false), TEST_SEC * 1000);
+  };
+  return (
+    <section class="card">
+      <h1>Timer und Alarme</h1>
+      <p>Die Timer stellt das Android-System. Sie klingeln auch bei gesperrtem Handy, wenn die App geschlossen ist und nach einem Neustart.</p>
+      {s && (
+        <ul class="plain">
+          <li>
+            Benachrichtigungen: <strong>{s.notifications ? 'erlaubt' : 'nicht erlaubt, Timer klingeln nur in der geöffneten App'}</strong>{' '}
+            {!s.notifications && <button class="btn" onClick={() => void TimerAlarm.openSettings({ what: 'notifications' })}>Erlauben</button>}
+          </li>
+          <li>
+            Alarmbild auf dem Sperrbildschirm: <strong>{s.fullScreen ? 'erlaubt' : 'nicht erlaubt'}</strong>{' '}
+            {!s.fullScreen && <button class="btn" onClick={() => void TimerAlarm.openSettings({ what: 'fullScreen' })}>Erlauben</button>}
+          </li>
+          {!s.exact && <li><strong>Pünktliche Alarme sind gesperrt.</strong> Timer können ein paar Minuten zu spät klingeln.</li>}
+        </ul>
+      )}
+      <div class="step-actions">
+        <button class="btn primary" disabled={testing} onClick={() => void test()}>
+          {testing ? 'Läuft: jetzt das Handy sperren …' : `Testalarm in ${TEST_SEC} Sekunden`}
+        </button>
+      </div>
+      <h2>Gut zu wissen</h2>
+      <ul class="plain">
+        <li>Der Alarm nutzt den Weckton und die Weckerlautstärke des Handys.</li>
+        <li>Er klingelt höchstens 5 Minuten. Danach bleibt eine stille Benachrichtigung stehen.</li>
+        <li>Wer die App in den Android-Einstellungen mit „Beenden erzwingen“ stoppt, schaltet auch die Alarme ab, bis die App wieder geöffnet wird.</li>
+      </ul>
+    </section>
+  );
+}
+
+function WebInfo() {
   const [perm, setPerm] = useState(notificationPermission());
   const ask = async () => setPerm(await requestNotificationPermission());
   const test = () => {

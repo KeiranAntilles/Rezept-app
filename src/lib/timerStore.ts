@@ -8,7 +8,9 @@ import {
   stopRinging,
 } from './alarm';
 import { formatDuration } from './duration';
-import { cancelSystemTimer, scheduleSystemTimer } from './systemTimer';
+import { cancelSystemTimer, rescheduleSystemTimer, scheduleSystemTimer, syncSystemTimers, systemRings } from './systemTimer';
+import { askAlarmPermission, initAndroidAlarm } from './androidAlarm';
+import { isAndroidApp } from './native';
 
 export const timers = createStore<T.Timer[]>([]);
 /** „Jetzt“ für die Anzeige; wird zweimal pro Sekunde aktualisiert. */
@@ -45,7 +47,7 @@ function check() {
       );
     }
   }
-  if (T.ringingTimers(timers.get(), t).length) startRinging();
+  if (T.ringingTimers(timers.get(), t).length && !systemRings()) startRinging();
   else stopRinging();
 }
 
@@ -54,7 +56,7 @@ let permissionAsked = false;
 export function start(args: T.StartArgs) {
   if (!permissionAsked) {
     permissionAsked = true;
-    void requestNotificationPermission();
+    void (isAndroidApp ? askAlarmPermission() : requestNotificationPermission());
   }
   update((l) => T.startTimer(l, args, Date.now()));
   const list = timers.get();
@@ -73,7 +75,9 @@ export function restart(id: string) {
 
 export function addMinute(id: string) {
   update((l) => T.addTime(l, id, 60, Date.now()));
-  // Kurzbefehle würden dafür erneut die App wechseln; native Umsetzungen (Android) können das später nachziehen.
+  // Kurzbefehle würden dafür erneut die App wechseln, darum zieht nur die Android-App nach.
+  const t = timers.get().find((x) => x.id === id);
+  if (t) rescheduleSystemTimer(t);
 }
 
 export function remove(id: string) {
@@ -82,8 +86,15 @@ export function remove(id: string) {
   update((l) => T.removeTimer(l, id));
 }
 
+/** Auf dem Sperrbildschirm oder in der Benachrichtigung ausgeschaltet. Neu gestartete Timer (andere Endzeit) bleiben. */
+export function removeDismissed(list: { id: string; at: number }[]) {
+  const off = new Set(list.map((d) => `${d.id}@${d.at}`));
+  if (off.size) update((l) => l.filter((t) => !off.has(`${t.id}@${t.endsAt}`)));
+}
+
 export function initTimers() {
   timers.set(T.deserialize(localStorage.getItem(T.STORAGE_KEY), Date.now()));
+  void initAndroidAlarm(removeDismissed, check).then(() => syncSystemTimers(timers.get()));
   check();
   window.setInterval(check, 500);
   document.addEventListener('visibilitychange', check);

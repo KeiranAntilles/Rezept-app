@@ -1,0 +1,66 @@
+name: Android-App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run android:sync
+      # Unsigniert: Der Schlüssel liegt bewusst nicht im öffentlichen Repository (siehe README)
+      - run: ./gradlew assembleRelease assembleDebug assembleDebugAndroidTest
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rezepte-unsigniert
+          path: android/app/build/outputs/apk/release/*.apk
+
+      - name: Hardwarebeschleunigung für den Emulator erlauben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tests auf einem simulierten Handy
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          working-directory: android
+          script: |
+            adb shell locksettings set-disabled false
+            ./gradlew connectedDebugAndroidTest || (mkdir -p shots; adb pull /data/local/tmp shots; exit 1)
+            mkdir -p shots; adb pull /data/local/tmp shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: |
+            android/shots/**/*.png
+            android/app/build/reports/androidTests

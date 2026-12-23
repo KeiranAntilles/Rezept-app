@@ -12,6 +12,7 @@ Eine Web-App (PWA), die Rezepte Schritt für Schritt aufbereitet, mit Portionsre
 | 2 | Zeitplan (Start- oder Fertigzeit), Spannen, aktiv/warten, .ics-Export | ✅ |
 | 3 | Kochmodus mit großer Schrift, Wischen, Wake Lock, abgehakte Schritte | ✅ |
 | 4 | Rezeptverwaltung mit Google Drive, Offline-Speicher, Import/Export | ✅ |
+| 5 | Android-App mit Timern, die auch bei gesperrtem Handy klingeln | ✅ |
 
 Die Rezepte liegen auf jedem Gerät (auch offline nutzbar) und werden mit einem Ordner in Google Drive abgeglichen (☁ oben in der Kopfzeile).
 
@@ -62,7 +63,8 @@ Siehe [docs/rezeptformat.md](docs/rezeptformat.md), dort steht auch ein Prompt-B
 - **Vitest:** Tests für die Logik (Skalierung, Timer, Zeitplan, Drive-Abgleich mit nachgebautem Drive).
 - **IndexedDB (idb):** Rezepte auf dem Gerät, damit die App ohne Internet funktioniert.
 - **Google Identity Services + Drive-REST-API:** Anmeldung und Abgleich direkt aus dem Browser.
-- Kein Backend. Alles läuft im Browser.
+- **Capacitor:** verpackt dieselbe App als Android-App. Kleine Java-Bausteine stellen die Alarme und melden bei Google an.
+- Kein Backend. Alles läuft auf dem Gerät.
 
 ## Lokal entwickeln
 
@@ -124,7 +126,38 @@ Gut zu wissen auf dem iPad:
 - **Bildschirm anlassen:** Der Kochmodus hält den Bildschirm wach (ab iPadOS 18.4). Wenn das nicht klappt: **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** z. B. auf „Nie“ stellen, solange du kochst.
 - **Vibration** gibt es auf dem iPad nicht.
 
-## Auf Android installieren
+## Android-App (empfohlen für das Handy)
+
+Die Android-App sieht aus wie die Web-App. Der Unterschied: Ihre Timer stellt das Android-System wie einen Wecker. Sie klingeln auch bei gesperrtem Handy, bei geschlossener App und nach einem Neustart. Auf dem Sperrbildschirm erscheint der Alarm mit einem großen „Aus“-Knopf.
+
+**Installieren** (ab Android 8):
+
+1. Die Datei `Rezepte.apk` auf dem Handy herunterladen und antippen.
+2. Android fragt beim ersten Mal, ob Apps aus dieser Quelle installiert werden dürfen: **Einstellungen** → **Dieser Quelle vertrauen** (oder „Aus dieser Quelle zulassen“) einschalten, zurück, **Installieren**.
+3. Play Protect warnt eventuell vor einer unbekannten App, weil sie nicht aus dem Play Store kommt: **Weitere Details** → **Trotzdem installieren**.
+4. In der App auf **ⓘ** tippen und den **Testalarm** ausprobieren. Dabei Benachrichtigungen **zulassen** und das Handy sperren.
+
+Die Rezepte kommen über Google Drive in die App (☁). Laufende Timer und abgehakte Schritte aus der Web-App werden nicht übernommen. Die alte Verknüpfung aus Chrome kannst du danach entfernen, damit Timer nicht doppelt angelegt werden.
+
+**Aktualisieren:** Die Android-App aktualisiert sich nicht von selbst. Eine neue `Rezepte.apk` einfach darüber installieren, die Daten bleiben erhalten.
+
+### Google-Anmeldung in der Android-App
+
+Google sperrt die Browser-Anmeldung in eingebetteten Ansichten, deshalb meldet sich die App über die Google-Dienste des Handys an. Dafür muss Google die App einmalig kennen. Im selben Google-Cloud-Projekt wie unter [Google Drive einrichten](#google-drive-einrichten):
+
+1. https://console.cloud.google.com/auth/clients öffnen → „Client erstellen“.
+2. Anwendungstyp **Android**, Name „Rezepte Android“.
+3. Paketname: `io.github.keiranantilles.rezepte`
+4. SHA-1-Zertifikatfingerabdruck: `C8:D3:DE:76:AD:A2:6B:A2:93:58:E0:9F:CA:5F:65:C8:F1:F2:7E:23`
+5. „Erstellen“. Die angezeigte Client-ID wird nirgends eingetragen. Es kann einige Minuten dauern, bis die Anmeldung klappt.
+
+Der bestehende Web-Client bleibt, ihn brauchen Browser und iPad weiterhin.
+
+### Für Entwickler
+
+`npm run android:sync` (Node ab Version 24) baut die Web-App und kopiert sie nach `android/`. Der GitHub-Ablauf „Android-App“ baut daraus ein unsigniertes APK und testet es auf einem Emulator. Der Signatur-Schlüssel liegt bewusst nicht im Repository: Wer ihn hat, könnte gefälschte Updates ausgeben.
+
+## Auf Android als Web-App installieren
 
 1. Die Adresse in **Chrome** öffnen.
 2. Menü **⋮** oben rechts → **„App installieren“** bzw. **„Zum Startbildschirm hinzufügen“**. Oft erscheint auch von selbst ein Hinweis unten.
@@ -134,6 +167,8 @@ Gut zu wissen auf dem iPad:
 ## Was Timer im Hintergrund können (ehrlich)
 
 Timer speichern ihre **Endzeit**, sie zählen nicht herunter. Neuladen, Schließen und Wiederöffnen sind darum kein Problem: Die Restzeit stimmt sofort wieder, und ein Timer, der in der Zwischenzeit abgelaufen ist, klingelt beim Öffnen sofort.
+
+Die folgenden Grenzen gelten für die Web-App. Die [Android-App](#android-app-empfohlen-für-das-handy) hat sie nicht.
 
 Für Alarme, während die App **nicht** im Vordergrund ist, gibt es harte Grenzen. Eine Web-App ohne Server kann keine Benachrichtigung „für 14:35 Uhr“ beim System hinterlegen. Diese Funktion (Notification Triggers) gab es nur als Experiment in Chrome, sie wurde eingestellt. Push-Nachrichten bräuchten einen eigenen Server. Die App kann also nur Alarm geben, solange der Browser sie noch rechnen lässt:
 

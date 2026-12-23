@@ -9,6 +9,7 @@ import { initTheme } from './lib/theme';
 import { initShortcutSettings } from './lib/shortcut';
 import { initProgress } from './lib/progress';
 import { initRoomTemp } from './lib/roomTemp';
+import { isAndroidApp } from './lib/native';
 import './styles.css';
 
 initTheme();
@@ -18,6 +19,7 @@ initProgress();
 initRoomTemp();
 initTimers();
 installAudioUnlock();
-registerSW({ immediate: true });
+// In der Android-App liegen alle Dateien schon auf dem Handy
+if (!isAndroidApp) registerSW({ immediate: true });
 
 render(<App />, document.getElementById('app')!);

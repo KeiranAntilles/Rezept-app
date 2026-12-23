@@ -1,4 +1,5 @@
 import { createStore } from './store';
+import { setSystemBars } from './native';
 
 export type ThemeChoice = 'auto' | 'dunkel' | 'hell';
 const KEY = 'rezept.theme';
@@ -8,6 +9,7 @@ function apply(t: ThemeChoice) {
   const root = document.documentElement;
   if (t === 'auto') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', t === 'dunkel' ? 'dark' : 'light');
+  setSystemBars(t);
 }
 
 export function initTheme() {

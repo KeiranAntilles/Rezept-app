@@ -1,3 +1,5 @@
+import { Device, isAndroidApp } from './native';
+
 /** Minimaler iCalendar-Export (RFC 5545) für einzelne Schritte oder den ganzen Zeitplan. */
 
 export interface IcsEvent {
@@ -74,6 +76,7 @@ export function buildIcs(events: IcsEvent[], now = Date.now()): string {
  * den Dialog „Zum Kalender hinzufügen“.
  */
 export async function shareIcs(filename: string, ics: string): Promise<void> {
+  if (isAndroidApp) return Device.shareFile({ name: filename, text: ics, mime: 'text/calendar', open: true });
   const file = new File([ics], filename, { type: 'text/calendar' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare?.({ files: [file] }) && /iPad|iPhone|Android|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
