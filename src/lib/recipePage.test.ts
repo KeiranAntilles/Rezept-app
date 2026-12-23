@@ -28,6 +28,8 @@ describe('Zahlen und Zutaten', () => {
     ['ca. 200 ml Milch (lauwarm)', ['200', 'ml', 'Milch', 'ca., lauwarm']],
     ['1 gestr. TL Salz', ['1', 'TL', 'Salz', 'gestrichen']],
     ['1 Dose (400 g) Tomaten', ['1', 'Dose', 'Tomaten', '400 g']],
+    ['1 Zwiebel (ca. 100 g) (gerne Bio)', ['1', '', 'Zwiebel', 'ca. 100 g, gerne Bio']],
+    ['1 Rolle Blätterteig', ['1', 'Rolle', 'Blätterteig', '']],
     ['etwas Salz', ['', '', 'Salz', 'etwas']],
     ['Salz und Pfeffer', ['', '', 'Salz und Pfeffer', '']],
     ['Mehl: 500 g', ['500', 'g', 'Mehl', '']],
@@ -49,6 +51,8 @@ describe('Dauern', () => {
     ['eine Stunde kühlen', [{ min: 3600 }]],
     ['alle 10 Minuten wenden', []],
     ['nach 5 Minuten wenden', []],
+    ['Nach jeweils 20 Minuten übergießen', []],
+    ['Nach den 15 Minuten die Folie abnehmen', []],
     ['10 Minuten vor Ende abdecken', []],
     ['bei 180 °C auf 2 Hälften', []],
     ['5 Minuten anbraten, dann 20 Minuten köcheln', [{ min: 300 }, { min: 1200 }]],
@@ -131,6 +135,7 @@ describe('Seite auslesen', () => {
   });
 
   it('säubert HTML', () => expect(cleanText('<p>A&nbsp;&amp;uuml;</p><p>1 &lt; 2<br/>C</p>')).toBe('A ü\n1 < 2\nC'));
+  it('ergänzt Leerzeichen nach dem Satzende', () => expect(cleanText('fertig sind.TIPP: z.B. Öl')).toBe('fertig sind. TIPP: z.B. Öl'));
 });
 
 describe('Mengen im Schritttext', () => {
@@ -147,6 +152,8 @@ describe('Mengen im Schritttext', () => {
     ['Teiglinge zu je 70 g formen', 'Teiglinge zu je 70 g formen'],
     ['20 Minuten bei 180 °C backen', '20 Minuten bei 180 °C backen'],
     ['In 2 EL Öl anbraten', 'In {0004} anbraten'],
+    ['1/3 Wasser zugeben', '1/3 Wasser zugeben'],
+    ['1 Wasser-Schicht', '1 Wasser-Schicht'],
     ['2 Prisen Salz', '2 Prisen Salz'],
   ])('%s', (text, want) => expect(linkAmounts(text, list)).toBe(want));
 });

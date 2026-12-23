@@ -24,10 +24,10 @@ const RULES: [RegExp, string, string?][] = [
   [/plätzchen|kekse?\b|cookies|lebkuchen|stollen|weihnachtsgebäck/i, 'Backen', 'Plätzchen'],
   [/krapfen|berliner|donut|gebäck|hefeteig|blätterteig|croissant|schnecken/i, 'Backen', 'Gebäck'],
   [/pizza|quiche|flammkuchen/i, 'Backen', 'Herzhaft'],
-  [/backen/i, 'Backen'],
+  [/\bbacken\b/i, 'Backen'],
   [/dessert|nachtisch|pudding|creme|mousse|tiramisu|kompott/i, 'Dessert'],
   [/getränk|cocktail|likör|smoothie|punsch|limonade|sirup/i, 'Getränke'],
-  [/suppe|eintopf|soße|sauce|braten|fleisch|fisch|gemüse|nudel|pasta|reis|salat|auflauf|curry|hauptgericht|beilage|kochen/i, 'Kochen'],
+  [/suppe|eintopf|soße|sauce|braten|fleisch|fisch|gemüse|nudel|pasta|reis|salat|auflauf|curry|lasagne|gulasch|knödel|risotto|hauptgericht|beilage|kochen/i, 'Kochen'],
 ];
 
 export function recipeCategory(r: Recipe): RecipeCategory {

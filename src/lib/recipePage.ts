@@ -80,6 +80,8 @@ export function cleanText(v: unknown): string {
     // Geschweifte Klammern haben im Rezeptformat eine eigene Bedeutung
     .replace(/\{/g, '(').replace(/\}/g, ')')
     .replace(/[\u00ad\u200b-\u200d\ufeff]/g, '')
+    // „… sind.TIPP: Wenn“: fehlendes Leerzeichen nach dem Satzende
+    .replace(/([a-zäöüß)]{2}[.!?])(?=[A-ZÄÖÜ])/g, '$1 ')
     .replace(/[^\S\n]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')
     .replace(/\n{2,}/g, '\n')
@@ -156,16 +158,16 @@ const field = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',')
 const UNITS: [string, string][] = [
   ['g|gr|gramm', 'g'], ['mg', 'mg'], ['kg|kilo|kilogramm', 'kg'], ['ml|milliliter', 'ml'], ['cl', 'cl'], ['dl', 'dl'], ['l|liter', 'l'],
   ['el|essl|esslöffel|eßlöffel', 'EL'], ['tl|teel|teelöffel', 'TL'],
-  ['pck|pkt|pckg|päckchen|paeckchen', 'Päckchen'], ['pkg|packung(?:en)?', 'Packung'], ['msp|messerspitzen?', 'Msp.'],
+  ['pck|pkt?|pckg|päckchen|paeckchen', 'Päckchen'], ['pkg|packung(?:en)?', 'Packung'], ['msp|messerspitzen?', 'Msp.'],
   ['prisen?', 'Prise'], ['bund|bd', 'Bund'], ['zehen?', 'Zehe'], ['dosen?', 'Dose'], ['becher', 'Becher'], ['scheiben?', 'Scheibe'],
   ['stangen?', 'Stange'], ['blatt|blätter', 'Blatt'], ['stücke?|stk|st', 'Stück'], ['tassen?', 'Tasse'], ['glas|gläser', 'Glas'],
-  ['würfel', 'Würfel'], ['zweige?', 'Zweig'], ['handvoll', 'Handvoll'], ['spritzer', 'Spritzer'], ['schuss', 'Schuss'], ['tropfen', 'Tropfen'],
+  ['würfel', 'Würfel'], ['zweige?', 'Zweig'], ['rollen?', 'Rolle'], ['stängel', 'Stängel'], ['handvoll', 'Handvoll'], ['spritzer', 'Spritzer'], ['schuss', 'Schuss'], ['tropfen', 'Tropfen'],
   ['kugeln?', 'Kugel'], ['tüten?', 'Tüte'], ['flaschen?', 'Flasche'], ['tafeln?', 'Tafel'], ['stiele?', 'Stiel'], ['knollen?', 'Knolle'],
   ['cups?', 'cup'], ['tbsps?|tablespoons?', 'EL'], ['tsps?|teaspoons?', 'TL'], ['oz|ounces?', 'oz'], ['lbs?|pounds?', 'lb'], ['cloves?', 'Zehe'],
 ];
 const PLURAL: Record<string, string> = {
   Prise: 'Prisen', Zehe: 'Zehen', Dose: 'Dosen', Scheibe: 'Scheiben', Stange: 'Stangen', Blatt: 'Blätter', Tasse: 'Tassen', Glas: 'Gläser',
-  Zweig: 'Zweige', Kugel: 'Kugeln', Tüte: 'Tüten', Flasche: 'Flaschen', Tafel: 'Tafeln', Stiel: 'Stiele', Knolle: 'Knollen', Packung: 'Packungen', cup: 'cups',
+  Zweig: 'Zweige', Kugel: 'Kugeln', Rolle: 'Rollen', Tüte: 'Tüten', Flasche: 'Flaschen', Tafel: 'Tafeln', Stiel: 'Stiele', Knolle: 'Knollen', Packung: 'Packungen', cup: 'cups',
 };
 const UNIT_ALT = UNITS.map(([re]) => re).join('|');
 /** Einheit am Wortende, mit „.“ und Chefkoch-Schreibweise „Zehe(n)“ */
@@ -185,11 +187,7 @@ function resolvePlural(name: string, plural: boolean): string {
 function splitNote(rest: string, plural: boolean): { name: string; note: string } {
   let name = resolvePlural(rest.trim(), plural);
   const notes: string[] = [];
-  const paren = name.match(/^([^()]+?)\s*\(([^()]+)\)\s*(,.*)?$/);
-  if (paren) {
-    notes.push(paren[2].trim());
-    name = paren[1] + (paren[3] ?? '');
-  }
+  for (let m; (m = name.match(/^(.+?)\s*\(([^()]+)\)\s*(,[^()]*)?$/)); name = m[1] + (m[3] ?? '')) notes.unshift(m[2].trim());
   const comma = name.search(/,\s/);
   if (comma > 0 && !name.slice(0, comma).includes('(')) {
     notes.unshift(name.slice(comma + 1).trim());
@@ -305,7 +303,7 @@ export function findDurations(text: string): FoundDuration[] {
       prev.unit = unit;
       continue;
     }
-    if (/\b(alle|nach|jede)\s+(etwa\s+|ca\.\s*|circa\s+|rund\s+|den\s+ersten\s+)?$/i.test(text.slice(0, start)) || /^\s*(vor|before)\b/i.test(text.slice(end)) || (skippedEnd >= 0 && joins(skippedEnd))) {
+    if (/\b(alle|nach|jede)\s+(etwa\s+|ca\.\s*|circa\s+|rund\s+|jeweils\s+|den\s+(ersten\s+)?)?$/i.test(text.slice(0, start)) || /^\s*(vor|before)\b/i.test(text.slice(end)) || (skippedEnd >= 0 && joins(skippedEnd))) {
       skippedEnd = end;
       continue;
     }
@@ -362,6 +360,8 @@ const TITLES: [RegExp, string][] = [
   [/\bvorheizen\b/i, 'Ofen vorheizen'],
   [/\b(ver)?kneten\b/i, 'Kneten'],
   [/\b(auf)?gehen( \S+)? lassen\b/i, 'Gehen lassen'],
+  [/\b(auf)?gehen\b/i, 'Gehen lassen'],
+  [/\beinweichen\b/i, 'Einweichen'],
   [/\bmarinieren\b/i, 'Marinieren'],
   [/\bquellen\b/i, 'Quellen lassen'],
   [/\b(ruhen|rasten)\b/i, 'Ruhen lassen'],
@@ -372,6 +372,7 @@ const TITLES: [RegExp, string][] = [
   [/\b(ein)?köcheln\b/i, 'Köcheln lassen'],
   [/\bschmoren\b/i, 'Schmoren'],
   [/\bgaren\b|\bdünsten\b/i, 'Garen'],
+  [/\bin den (vorgeheizten |heißen )?(back)?ofen\b/i, 'Im Ofen garen'],
   [/\bgrillen\b/i, 'Grillen'],
   [/\b(an|gold|scharf )?braten\b|\banschwitzen\b|\brösten\b/i, 'Anbraten'],
   [/\bfrittieren\b/i, 'Frittieren'],
@@ -390,7 +391,7 @@ export function guessTitle(text: string): string {
 
 function guessType(text: string): StepType {
   const timed = splitSentences(text).find((s) => findDurations(s).length > 0) ?? '';
-  if (/lassen\b|\bbacken\b|im (vorgeheizten |heißen )?(back)?ofen|kühlschrank|(kühl|kalt) ?stellen|\b(ruhen|ruht|quellen|köcheln|schmoren|marinieren)\b|\bbake\b|\bsimmer\b|\brest\b/i.test(timed)
+  if (/lassen\b|\bbacken\b|(im|in den) (vorgeheizte[nm] |heißen )?(back)?ofen|kühlschrank|(kühl|kalt) ?stellen|\b(gehen|einweichen|ruhen|ruht|quellen|köcheln|schmoren|marinieren)\b|\bbake\b|\bsimmer\b|\brest\b/i.test(timed)
     && !/unter (ständigem )?rühren|\bpfanne\b/i.test(timed)) return 'warten';
   return 'aktiv';
 }
@@ -422,7 +423,7 @@ function parseSteps(v: unknown): DraftStep[] {
   const paragraphs = parts.flatMap(({ title, text }) =>
     text.split('\n')
       .map((t) => t.replace(/^(?:(?:schritt|step)\s*\d+\s*[.:)–-]?|\d+\s*[.)](?=\s))\s*/i, '').trim())
-      .filter((t) => /[a-zäöü]{2}/i.test(t))
+      .filter((t) => /[a-zäöü]{2}/i.test(t) && !(t.length < 80 && /^((ich|wir) wünschen?\b.*|guten )appetit/i.test(t)))
       .map((t, i) => ({ title: i === 0 ? title : '', text: t })));
   const long = paragraphs.length === 1 && paragraphs[0].text.length > 300;
   return paragraphs.flatMap(({ title, text }) => splitByDurations(text, long).map((t, i) => makeStep(t, i === 0 ? title : '')));
@@ -471,9 +472,9 @@ export function pageToDraft(html: string, url: string): RecipeDraft | undefined 
   const steps = parseSteps(data.recipeInstructions);
   if (!ingredients.length && !steps.length) return undefined;
 
-  const title = oneLine(data.name) || oneLine(data.headline);
+  const title = (oneLine(data.name) || oneLine(data.headline)).replace(/(?<=\S)(\s+[–|-]\s+[a-zäöüß]+)?\s+Rezept$/, '');
   const y = parseYield(data.recipeYield ?? data.yield);
-  const tags = [...new Set([data.recipeCategory, data.keywords].flatMap(list).flatMap((k) => oneLine(k).split(/[,;]/)).map((k) => k.trim()).filter((k) => k.length > 1 && k.length <= 30))].slice(0, 8);
+  const tags = [...new Set([data.recipeCategory, data.keywords].flatMap(list).flatMap((k) => oneLine(k).split(/[,;]/)).map((k) => k.trim()).filter((k) => k.length > 1 && k.length <= 30 && !/^(rezepte?|videos?)$/i.test(k)))].slice(0, 8);
   const cat = recipeCategory({ schema_version: 1, id: 'x', title, tags, base_servings: 1, ingredients: [], steps: [] });
   const author = personName(data.author);
   const site = personName(data.publisher) || new URL(url).hostname.replace(/^www\./, '');
@@ -506,6 +507,10 @@ export function pageToDraft(html: string, url: string): RecipeDraft | undefined 
 
 // ---------- Entwurf → Rezept ----------
 
+const MEASURES = new Set(['g', 'kg', 'ml', 'cl', 'dl', 'l', 'EL', 'TL']);
+/** Gehört „1 Schicht“ zur Zutat „150 g“? Nur gleichartige Einheiten zählen als Teilmenge. */
+const comparable = (a: string, b: string) => a === b || (MEASURES.has(a) && MEASURES.has(b)) || (a !== '' && singular(a) === singular(b));
+const singular = (u: string) => Object.entries(PLURAL).find(([, p]) => p === u)?.[0] ?? u;
 const words = (s: string) => s.toLowerCase().match(/[a-zäöüßéèêàâç]{2,}/g) ?? [];
 
 /**
@@ -526,9 +531,10 @@ export function linkAmounts(content: string, ingredients: Ingredient[]): string 
     const near = words((after.match(/^[^.,;:!?()\d]*/)?.[0] ?? '').split(/\s+/).slice(0, 2).join(' '));
     const ing = ingredients.find((i) => {
       const own = words(i.name);
-      return i.scalable !== false && i.amount !== null && near.some((w) => own.some((o) => o === w || (w.length > 3 && o.includes(w)) || (o.length > 3 && w.startsWith(o))));
+      return i.scalable !== false && i.amount !== null && comparable(i.unit, unit) && near.some((w) => own.some((o) => o === w || (w.length > 3 && o.includes(w)) || (o.length > 3 && w.startsWith(o))));
     });
-    if (!ing) continue;
+    // „1/3 der Kürbiswürfel“ ist ein Anteil, keine Menge
+    if (!ing || (!unit && amount < 1)) continue;
     out += content.slice(last, m.index);
     last = m.index + m[0].length;
     const same = Math.abs(ing.amount! - amount) < 0.01 && ing.unit === unit;
