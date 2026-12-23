@@ -1,16 +1,23 @@
 import { createStore } from './store';
+import { EMPTY_PANE, MAX_PANES, paneToken, parsePane, type Pane } from './panes';
 
 export type Route =
   | { name: 'list' }
   | { name: 'recipe'; id: string }
   | { name: 'schedule'; id: string }
   | { name: 'cook'; id: string; n: number }
+  | { name: 'split'; panes: Pane[] }
   | { name: 'import' }
   | { name: 'info' }
   | { name: 'drive' };
 
 export function parseHash(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const raw = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (raw[0] === 'nebeneinander') {
+    const panes = raw.slice(1, 1 + MAX_PANES).map(parsePane);
+    return { name: 'split', panes: panes.length ? panes : [EMPTY_PANE, EMPTY_PANE] };
+  }
+  const parts = raw.map(decodeURIComponent);
   if (parts[0] === 'rezept' && parts[1] && parts[2] === 'kochen') {
     const n = Number(parts[3]);
     return { name: 'cook', id: parts[1], n: Number.isInteger(n) && n > 1 ? n : 1 };
@@ -36,6 +43,7 @@ export const href = {
   recipe: (id: string) => `#/rezept/${encodeURIComponent(id)}`,
   cook: (id: string, n = 1) => `#/rezept/${encodeURIComponent(id)}/kochen${n > 1 ? `/${n}` : ''}`,
   schedule: (id: string) => `#/rezept/${encodeURIComponent(id)}/zeitplan`,
+  split: (panes: Pane[]) => `#/nebeneinander/${panes.map(paneToken).join('/')}`,
   import: () => '#/import',
   info: () => '#/info',
   drive: () => '#/drive',

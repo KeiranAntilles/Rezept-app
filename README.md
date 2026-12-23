@@ -41,6 +41,7 @@ Im Rezept oben auf **👩‍🍳 Kochmodus starten** tippen.
 - **Verschiedene Rezepte:** Einfach im nächsten Rezept den Kochmodus starten. Oben im Kochmodus erscheint dann eine Leiste mit allen laufenden Rezepten, ein Tipp wechselt hin und her. Klingelt ein Timer, wird sein Rezept in der Leiste rot (⏰).
 - **Dasselbe Rezept mehrmals** (z. B. zwei Ladungen Krapfen versetzt): In der Rezeptansicht **＋ Noch einmal parallel kochen** tippen. Jeder Durchgang hat eigene Haken, eigene Timer und eine eigene Portionszahl (im Kochmodus unter „Zutaten“). Weitere Durchgänge heißen „(2)“, „(3)“ …
 - Auf der Startseite steht **Läuft gerade** mit allen offenen Durchgängen. ✕ beendet einen Durchgang.
+- **Nebeneinander anzeigen** (iPad, Android-Tablet, Surface, PC): Mit **◫** siehst du zwei bis vier Rezepte gleichzeitig. Den Knopf gibt es in der Kopfzeile, in jedem Rezept, unter „Läuft gerade“ und in der Leiste im Kochmodus. **＋ Rezept dazu** öffnet eine weitere Spalte, ⇄ wechselt das Rezept einer Spalte, ✕ schließt sie. Jede Spalte scrollt für sich und kann das Rezept oder den Kochmodus zeigen. Im Hochformat stehen zwei Spalten nebeneinander, weitere darunter. Auf dem Handy stehen die Rezepte untereinander.
 - Bei Timern aus mehreren Rezepten steht der Rezeptname in der Timerleiste.
 
 ## Gehzeit nach Raumtemperatur

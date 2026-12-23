@@ -1,9 +1,12 @@
+import { createStore } from './store';
 import type { ScheduleMode } from './schedule';
 import type { Recipe } from './schema';
 import { totalDuration } from './recipeStats';
 import { atDayTime, roundTo5Min } from './timefmt';
 
 const KEY = 'rezept.schedule.v1';
+/** Zählt bei jeder Änderung hoch, damit alle offenen Ansichten eines Rezepts denselben Plan zeigen */
+export const schedulePrefsVersion = createStore(0);
 
 export interface SchedulePrefs {
   mode: ScheduleMode;
@@ -25,6 +28,7 @@ export function saveSchedulePrefs(recipeId: string, p: SchedulePrefs) {
     const all = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     all[recipeId] = p;
     localStorage.setItem(KEY, JSON.stringify(all));
+    schedulePrefsVersion.set((v) => v + 1);
   } catch {
     /* ignorieren */
   }

@@ -10,9 +10,11 @@ import { ImportView } from './ImportView';
 import { InfoView } from './InfoView';
 import { DriveView } from './DriveView';
 import { SyncBadge } from './SyncStatus';
+import { SplitView } from './SplitView';
 import { CookMode } from './CookMode';
 import { roomTemp, applyRoomTemp } from '../lib/roomTemp';
 import { sessionKey } from '../lib/progress';
+import { EMPTY_PANE } from '../lib/panes';
 
 export function App() {
   const r = useStore(route);
@@ -21,6 +23,8 @@ export function App() {
   const temp = useStore(roomTemp);
   // Gehzeiten an die eingestellte Raumtemperatur anpassen (Zeitplan, Timer und Anzeige)
   const list = useMemo(() => raw.map((r) => applyRoomTemp(r, temp)), [raw, temp]);
+
+  if (r.name === 'split') return <SplitView recipes={list} panes={r.panes} />;
 
   let page;
   if (r.name === 'recipe') {
@@ -46,6 +50,7 @@ export function App() {
         <a class="brand" href={href.list()}>Rezepte</a>
         <nav>
           <SyncBadge />
+          <a class="icon-btn split-link" href={href.split([EMPTY_PANE, EMPTY_PANE])} aria-label="Rezepte nebeneinander" title="Rezepte nebeneinander">◫</a>
           <a class="icon-btn" href={href.import()} aria-label="Rezept einfügen" title="Rezept einfügen">＋</a>
           <button class="icon-btn" onClick={cycleTheme} aria-label={`Farbschema: ${t}`} title={`Farbschema: ${t}`}>
             {t === 'auto' ? '◐' : t === 'dunkel' ? '☾' : '☀'}
