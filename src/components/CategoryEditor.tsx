@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useStore } from '../lib/store';
-import { recipes, saveLocalRecipe } from '../data/recipes';
+import { recipes, saveRecipe } from '../data/recipes';
 import { categoryLabel, knownCategories, recipeCategory, OTHER } from '../lib/category';
 import { normalizeCategory } from '../lib/schema';
 
@@ -24,7 +24,7 @@ export function CategoryLine({ recipeId }: { recipeId: string }) {
     e.preventDefault();
     const n = normalizeCategory(cat, sub);
     const { category: _c, subcategory: _s, ...rest } = recipe;
-    saveLocalRecipe({ ...rest, ...n });
+    saveRecipe({ ...rest, ...n });
     setEditing(false);
   };
 

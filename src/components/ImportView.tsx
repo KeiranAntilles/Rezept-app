@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { normalizeSource, parseRecipeText } from '../lib/schema';
-import { saveLocalRecipe, recipes } from '../data/recipes';
+import { saveRecipe, recipes } from '../data/recipes';
 import { href } from '../lib/router';
 
 export function ImportView() {
@@ -8,14 +8,14 @@ export function ImportView() {
   const [errors, setErrors] = useState<string[]>([]);
   const [source, setSource] = useState('');
 
-  const importIt = () => {
+  const importIt = async () => {
     const res = parseRecipeText(text);
     if (!res.ok || !res.recipe) return setErrors(res.errors);
     const extra = normalizeSource(source);
     if (extra) res.recipe.source = { ...extra, ...res.recipe.source };
     const exists = recipes.get().some((r) => r.id === res.recipe!.id);
     if (exists && !confirmReplace(res.recipe.title)) return;
-    saveLocalRecipe(res.recipe);
+    await saveRecipe(res.recipe);
     location.hash = href.recipe(res.recipe.id);
   };
 
@@ -24,7 +24,7 @@ export function ImportView() {
       <h1>Rezept einfügen</h1>
       <p class="muted">
         JSON im Rezeptformat einfügen, z. B. die Antwort eines KI-Chats. Ein ```json-Block drumherum ist in Ordnung.
-        In dieser Etappe wird das Rezept nur auf diesem Gerät gespeichert; der Drive-Sync folgt in Etappe 4.
+        Das Rezept wird auf diesem Gerät gespeichert und, falls verbunden, in deinen Google-Drive-Ordner übertragen.
       </p>
       <textarea
         class="json-input"
@@ -52,6 +52,5 @@ export function ImportView() {
 }
 
 function confirmReplace(title: string): boolean {
-  // Einfache Rückfrage; in Etappe 4 ersetzt durch Versionsverwaltung mit Drive
   return window.confirm(`„${title}“ gibt es schon. Ersetzen?`);
 }

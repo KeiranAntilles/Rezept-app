@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Ingredient, Recipe, RecipeSource } from '../lib/schema';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
-import { loadServings, saveServings } from '../data/recipes';
+import { loadServings, saveServings, recipes, deleteRecipe } from '../data/recipes';
+import { exportRecipe } from '../lib/exportFile';
+import { href } from '../lib/router';
+import { driveState } from '../lib/driveSync';
 import { formatDurationRange } from '../lib/duration';
 import { totalDuration } from '../lib/recipeStats';
 import { StepCard } from './StepCard';
@@ -142,7 +145,31 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
           <ul>{recipe.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
         </section>
       )}
+      <RecipeActions id={recipe.id} />
     </article>
+  );
+}
+
+/** Export und Löschen; nutzt die unveränderte Fassung (ohne Raumtemperatur-Anpassung) */
+function RecipeActions({ id }: { id: string }) {
+  const drive = useStore(driveState);
+  const raw = () => recipes.get().find((r) => r.id === id);
+  const remove = async () => {
+    const r = raw();
+    if (!r) return;
+    const inDrive = drive.status !== 'off' && drive.status !== 'signed-out';
+    const msg = inDrive
+      ? `„${r.title}“ löschen? Die Datei kommt in den Google-Drive-Papierkorb und lässt sich dort 30 Tage lang wiederherstellen.`
+      : `„${r.title}“ von diesem Gerät löschen?`;
+    if (!window.confirm(msg)) return;
+    await deleteRecipe(id);
+    location.hash = href.list();
+  };
+  return (
+    <div class="step-actions recipe-actions">
+      <button class="btn" onClick={() => { const r = raw(); if (r) void exportRecipe(r); }}>⤓ Als Datei exportieren</button>
+      <button class="btn danger" onClick={() => void remove()}>🗑 Löschen</button>
+    </div>
   );
 }
 

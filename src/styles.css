@@ -364,3 +364,32 @@ a { color: var(--accent); }
 .roomtemp .round-btn, .servings.small .round-btn { width: 48px; height: 48px; font-size: 1.5rem; }
 .roomtemp.card .roomtemp-row { justify-content: center; }
 .roomtemp.card .roomtemp-label { flex-basis: 100%; margin: 0; }
+
+/* ---------- Google Drive ---------- */
+.sync-badge { position: relative; }
+.sync-badge.spin { animation: sync-pulse 1.2s ease-in-out infinite; }
+@keyframes sync-pulse { 50% { opacity: .35; } }
+.badge-dot {
+  position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: var(--accent); color: var(--accent-text);
+  font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+.badge-dot.warn { background: var(--ring); color: #fff; }
+.drive-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 8px 0 12px; }
+.drive-facts dt { color: var(--muted); }
+.drive-facts dd { margin: 0; overflow-wrap: anywhere; }
+.folder-picker { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.crumbs { margin: 10px 0; }
+.folder-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.folder-list li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
+.folder-item {
+  flex: 1; text-align: left; font: inherit; color: var(--text); background: none; border: 0;
+  min-height: var(--tap); padding: 8px 4px; cursor: pointer;
+}
+.sync-card { padding-top: 6px; padding-bottom: 6px; }
+.sync-notices { list-style: none; padding: 0; margin: 0; }
+.sync-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.sync-notice:first-child { border-top: 0; }
+.recipe-actions { margin: 24px 0 8px; }
+.btn.danger { color: var(--ring); border-color: var(--ring); }

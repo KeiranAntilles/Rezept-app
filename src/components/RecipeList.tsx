@@ -5,6 +5,7 @@ import { formatDurationRange } from '../lib/duration';
 import { totalDuration } from '../lib/recipeStats';
 import { groupByCategory, recipeCategory } from '../lib/category';
 import { RunningSessionsCard } from './Sessions';
+import { SyncHomeCard } from './SyncStatus';
 
 const FILTER_KEY = 'rezept.listfilter.v1';
 
@@ -44,6 +45,7 @@ export function RecipeList({ recipes }: { recipes: Recipe[] }) {
 
   return (
     <section>
+      <SyncHomeCard />
       <RunningSessionsCard />
       <input
         class="search"

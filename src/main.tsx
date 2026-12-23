@@ -3,6 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './components/App';
 import { initTimers } from './lib/timerStore';
 import { initRecipes } from './data/recipes';
+import { initDriveSync } from './lib/driveSync';
 import { installAudioUnlock } from './lib/alarm';
 import { initTheme } from './lib/theme';
 import { initShortcutSettings } from './lib/shortcut';
@@ -12,7 +13,7 @@ import './styles.css';
 
 initTheme();
 initShortcutSettings();
-initRecipes();
+void initRecipes().then(initDriveSync);
 initProgress();
 initRoomTemp();
 initTimers();

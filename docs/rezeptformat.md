@@ -1,6 +1,6 @@
 # Rezeptformat (Version 1)
 
-Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt später jede Datei einzeln im Ordner „Rezepte“, z. B. `krapfen-kuehlschrankgare.json`. Ein vollständiges Beispiel ist [`src/data/krapfen.json`](../src/data/krapfen.json).
+Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt jede Datei einzeln im Ordner „Rezepte“, z. B. `krapfen-kuehlschrankgare.json`. Ein vollständiges Beispiel ist [`src/data/krapfen.json`](../src/data/krapfen.json).
 
 ## Aufbau
 

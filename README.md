@@ -11,9 +11,9 @@ Eine Web-App (PWA), die Rezepte Schritt für Schritt aufbereitet, mit Portionsre
 | 1 | Rezeptansicht, Portionsregler, Timer, PWA-Grundgerüst, Rezeptformat | ✅ |
 | 2 | Zeitplan (Start- oder Fertigzeit), Spannen, aktiv/warten, .ics-Export | ✅ |
 | 3 | Kochmodus mit großer Schrift, Wischen, Wake Lock, abgehakte Schritte | ✅ |
-| 4 | Rezeptverwaltung mit Google Drive, Offline-Cache, Import/Export | offen |
+| 4 | Rezeptverwaltung mit Google Drive, Offline-Speicher, Import/Export | ✅ |
 
-Bis Etappe 4 gibt es das Krapfen-Beispiel und Rezepte, die du über „＋“ einfügst. Eingefügte Rezepte bleiben nur auf dem jeweiligen Gerät.
+Die Rezepte liegen auf jedem Gerät (auch offline nutzbar) und werden mit einem Ordner in Google Drive abgeglichen (☁ oben in der Kopfzeile).
 
 ## Zeitplan
 
@@ -59,7 +59,9 @@ Siehe [docs/rezeptformat.md](docs/rezeptformat.md), dort steht auch ein Prompt-B
 - **Vite + TypeScript:** schneller Build, Typprüfung, statische Dateien als Ergebnis, die überall gehostet werden können.
 - **Preact:** Komponenten mit JSX wie bei React, aber nur ca. 4 KB groß. Die App bleibt klein und lädt auf dem Handy schnell, ohne dass Oberfläche von Hand zusammengebaut werden muss.
 - **vite-plugin-pwa (Workbox):** erzeugt Manifest und Service Worker, damit die App installierbar ist und offline läuft.
-- **Vitest:** Tests für die Logik (Skalierung, Timer, später Zeitplan und Sync).
+- **Vitest:** Tests für die Logik (Skalierung, Timer, Zeitplan, Drive-Abgleich mit nachgebautem Drive).
+- **IndexedDB (idb):** Rezepte auf dem Gerät, damit die App ohne Internet funktioniert.
+- **Google Identity Services + Drive-REST-API:** Anmeldung und Abgleich direkt aus dem Browser.
 - Kein Backend. Alles läuft im Browser.
 
 ## Lokal entwickeln
@@ -149,7 +151,42 @@ Darum:
 
 ## Google Drive einrichten
 
-Folgt mit Etappe 4 (Schritt-für-Schritt-Anleitung für die Google Cloud Console).
+Damit die App auf Google Drive zugreifen darf, muss sie einmalig bei Google angemeldet werden. Das geht nur mit deinem Google-Konto und dauert etwa 15 Minuten. Am besten an einem Computer.
+
+1. **Projekt anlegen:** https://console.cloud.google.com/projectcreate öffnen, Name „Rezept-App“, „Erstellen“. Danach oben links prüfen, dass „Rezept-App“ ausgewählt ist.
+2. **Drive einschalten:** https://console.cloud.google.com/apis/library/drive.googleapis.com öffnen und „Aktivieren“ (Enable) klicken.
+3. **App beschreiben:** https://console.cloud.google.com/auth/overview → „Jetzt starten“ (Get started).
+   - App-Name „Rezept-App“, Support-E-Mail: deine Adresse.
+   - Zielgruppe (Audience): **Extern** (External). Nicht „Personal“ wählen, sonst kann nur dein eigenes Konto die App nutzen.
+   - Kontakt-E-Mail: deine Adresse, Bedingungen ankreuzen, „Erstellen“.
+4. **Wer die App nutzen darf:** https://console.cloud.google.com/auth/audience → Status bleibt „Testen“ (Testing). Unter „Testnutzer“ (Test users) → „Nutzer hinzufügen“ (Add users) deine Google-Adresse und die der Familie eintragen. Bis zu 100 Personen sind möglich.
+5. **Client-ID erstellen:** https://console.cloud.google.com/auth/clients → „Client erstellen“ (Create client).
+   - Anwendungstyp **Webanwendung** (Web application), Name „Rezept-App“.
+   - „Autorisierte JavaScript-Quellen“ (Authorized JavaScript origins): `https://keiranantilles.github.io` (ohne Schrägstrich am Ende). Wer lokal entwickelt, ergänzt `http://localhost:5173` und `http://localhost:4173`.
+   - Weiterleitungs-URIs bleiben leer. „Erstellen“.
+6. **Client-ID eintragen:** Die angezeigte Client-ID (endet auf `.apps.googleusercontent.com`) in [`src/config.ts`](src/config.ts) bei `GOOGLE_CLIENT_ID` eintragen. Sie ist nicht geheim. Den „Clientschlüssel“ (Client secret) braucht die App nicht, ihn nirgends eintragen.
+
+**Erste Anmeldung in der App:** ☁ in der Kopfzeile → „Mit Google anmelden“. Google zeigt „Google hat diese App nicht überprüft“. Das ist bei privaten Apps im Testmodus normal: „Erweitert“ → „Weiter zu Rezept-App“ und den Zugriff auf Google Drive erlauben. Die App sucht dann den Ordner „Rezepte“ in „Meine Ablage“ und legt ihn an, falls es ihn nicht gibt. Die bisher eingefügten Rezepte werden hochgeladen.
+
+**Gut zu wissen:**
+- Eine Anmeldung gilt eine Stunde. Danach reicht ein Tipp auf „Jetzt abgleichen“; das Google-Fenster schließt sich meist sofort wieder. Im Testmodus fragt Google etwa alle 7 Tage erneut nach der Erlaubnis.
+- Die App bekommt Zugriff auf das ganze Drive (anders lassen sich fremd angelegte Dateien und freigegebene Ordner nicht lesen), arbeitet aber nur im gewählten Ordner.
+- Abgemeldet und offline funktioniert die App weiter mit den Rezepten auf dem Gerät.
+
+### Rezepte mit der Familie teilen
+
+1. In Google Drive den Ordner „Rezepte“ mit Rechtsklick → „Freigeben“ an die Familienmitglieder freigeben, Rolle **Bearbeiter**.
+2. Die Familienmitglieder müssen in der Google Cloud Console als Testnutzer eingetragen sein (Schritt 4 oben).
+3. Sie öffnen die App, melden sich an, tippen auf ☁ → „Anderen Ordner wählen“ → „Für mich freigegeben“ und wählen den Ordner „Rezepte“.
+
+### Wie der Abgleich funktioniert
+
+- Jedes Rezept ist eine eigene Datei `<id>.json` im Ordner. Auch .json-Dateien, die jemand von Hand in den Ordner legt, erscheinen in der App (ungültige werden mit Hinweis übersprungen).
+- Abgeglichen wird beim Öffnen der App, kurz nach jeder Änderung und mit „Jetzt abgleichen“.
+- Wurde ein Rezept auf zwei Geräten geändert, gilt die neuere Fassung. Die andere bleibt als eigenes Rezept „Titel (Konflikt JJJJ-MM-TT HH-MM)“ erhalten, und die App zeigt einen Hinweis.
+- Löschen verschiebt die Datei in den Drive-Papierkorb (30 Tage wiederherstellbar).
+- Timer, abgehakte Schritte, Portionen und Raumtemperatur bleiben auf dem jeweiligen Gerät.
+- Ein Rezept lässt sich unten in der Rezeptansicht als Datei exportieren.
 
 ## Lizenz
 

@@ -8,6 +8,8 @@ import { RecipeList } from './RecipeList';
 import { RecipeView } from './RecipeView';
 import { ImportView } from './ImportView';
 import { InfoView } from './InfoView';
+import { DriveView } from './DriveView';
+import { SyncBadge } from './SyncStatus';
 import { CookMode } from './CookMode';
 import { roomTemp, applyRoomTemp } from '../lib/roomTemp';
 import { sessionKey } from '../lib/progress';
@@ -34,6 +36,7 @@ export function App() {
     page = recipe ? <RecipeView recipe={recipe} openPlanner /> : <NotFound />;
   } else if (r.name === 'import') page = <ImportView />;
   else if (r.name === 'info') page = <InfoView />;
+  else if (r.name === 'drive') page = <DriveView />;
   else page = <RecipeList recipes={list} />;
 
   return (
@@ -42,6 +45,7 @@ export function App() {
       <header class="topbar">
         <a class="brand" href={href.list()}>Rezepte</a>
         <nav>
+          <SyncBadge />
           <a class="icon-btn" href={href.import()} aria-label="Rezept einfügen" title="Rezept einfügen">＋</a>
           <button class="icon-btn" onClick={cycleTheme} aria-label={`Farbschema: ${t}`} title={`Farbschema: ${t}`}>
             {t === 'auto' ? '◐' : t === 'dunkel' ? '☾' : '☀'}
