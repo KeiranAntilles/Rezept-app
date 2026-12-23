@@ -55,6 +55,7 @@ Die Liste ist nach Kategorien gruppiert (Kochen, Backen › Kuchen, Backen › B
 
 In der Android-App auf **＋** tippen, den Link einer Rezeptseite einfügen und **Rezept auslesen** wählen. Die App liest die Rezeptdaten, die viele Seiten für Suchmaschinen hinterlegen (schema.org/Recipe). Vor dem Speichern erscheint alles zum Prüfen und Ändern: Zutaten, Schritte, Zeiten und Kategorie.
 
+- Schneller geht es über **Teilen**: In der Chefkoch-App oder im Browser auf Teilen tippen und **Rezepte** wählen. Die App liest den Link dann sofort aus.
 - Getestet mit gutekueche.at, lecker.de und emmikochteinfach.de.
 - Zeiten, Schritttitel und „Aktiv/Warten“ leitet die App aus dem Text ab. Bitte kurz kontrollieren.
 - Steht im Text eine Menge direkt vor einer Zutat („200 ml Kokosmilch“), rechnet die App sie bei anderer Portionszahl mit um.

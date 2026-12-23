@@ -144,7 +144,30 @@ public class AppTest {
         }
     }
 
+    /** Geteilter Text aus einer anderen App: einmal beim Start, einmal bei schon offener App. */
+    @Test
+    public void nimmtGeteiltenLinkAn() throws Exception {
+        wake();
+        Intent start = share("Hunger?\nKäsedip\n\nhttps://github.com/about?utm_medium=sharing").setClass(c, MainActivity.class);
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(start)) {
+            waitFor("Seite gelesen", () -> js(app, "document.body.innerText.includes('kein lesbares Rezept')").equals("true"));
+            assertEquals("\"https://github.com/about\"", js(app, "document.querySelector('input[inputmode=url]').value"));
+            js(app, "location.hash = '#/'");
+            waitFor("Startseite", () -> js(app, "!document.querySelector('input[inputmode=url]')").equals("true"));
+
+            // Über das System, wie es die andere App auch tut
+            c.startActivity(share("https://github.com/pricing").setPackage(c.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            waitFor("zweiter Link", () -> js(app, "(document.querySelector('input[inputmode=url]') || {}).value || ''").equals("\"https://github.com/pricing\""));
+            waitFor("zweite Seite gelesen", () -> js(app, "document.body.innerText.includes('kein lesbares Rezept')").equals("true"));
+            screenshot("teilen");
+        }
+    }
+
     // ---------- Hilfen ----------
+
+    private static Intent share(String text) {
+        return new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+    }
 
     private void send(String action, String id) {
         c.sendBroadcast(new Intent(c, AlarmReceiver.class).setAction(action).setData(Uri.fromParts("timer", id, null)));
