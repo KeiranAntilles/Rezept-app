@@ -2,30 +2,49 @@ import { useState } from 'preact/hooks';
 import { normalizeSource, parseRecipeText } from '../lib/schema';
 import { saveRecipe, recipes } from '../data/recipes';
 import { href } from '../lib/router';
+import { isAndroidApp } from '../lib/native';
+import type { Recipe } from '../lib/schema';
+import type { RecipeDraft } from '../lib/recipePage';
+import { LinkImport } from './LinkImport';
+import { DraftEditor } from './DraftEditor';
 
 export function ImportView() {
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [source, setSource] = useState('');
+  const [draft, setDraft] = useState<RecipeDraft>();
+
+  const store = async (recipe: Recipe) => {
+    const exists = recipes.get().some((r) => r.id === recipe.id);
+    if (exists && !confirmReplace(recipe.title)) return;
+    await saveRecipe(recipe);
+    location.hash = href.recipe(recipe.id);
+  };
 
   const importIt = async () => {
     const res = parseRecipeText(text);
     if (!res.ok || !res.recipe) return setErrors(res.errors);
     const extra = normalizeSource(source);
     if (extra) res.recipe.source = { ...extra, ...res.recipe.source };
-    const exists = recipes.get().some((r) => r.id === res.recipe!.id);
-    if (exists && !confirmReplace(res.recipe.title)) return;
-    await saveRecipe(res.recipe);
-    location.hash = href.recipe(res.recipe.id);
+    await store(res.recipe);
   };
 
+  const show = (d?: RecipeDraft) => {
+    setDraft(d);
+    window.scrollTo(0, 0);
+  };
+  if (draft) return <DraftEditor initial={draft} onSave={(r) => void store(r)} onCancel={() => show()} />;
+
   return (
+    <>
+    {isAndroidApp && <LinkImport onDraft={show} />}
     <section class="card">
-      <h1>Rezept einfügen</h1>
+      {isAndroidApp ? <h2>Rezept als JSON einfügen</h2> : <h1>Rezept einfügen</h1>}
       <p class="muted">
         JSON im Rezeptformat einfügen, z. B. die Antwort eines KI-Chats. Ein ```json-Block drumherum ist in Ordnung.
         Das Rezept wird auf diesem Gerät gespeichert und, falls verbunden, in deinen Google-Drive-Ordner übertragen.
       </p>
+      {!isAndroidApp && <p class="muted small">Rezepte per Link auslesen geht nur in der Android-App, weil Browser den Zugriff auf fremde Seiten sperren.</p>}
       <textarea
         class="json-input"
         rows={14}
@@ -48,9 +67,10 @@ export function ImportView() {
         <button class="btn primary" onClick={importIt} disabled={!text.trim()}>Prüfen und speichern</button>
       </div>
     </section>
+    </>
   );
 }
 
 function confirmReplace(title: string): boolean {
-  return window.confirm(`„${title}“ gibt es schon. Ersetzen?`);
+  return window.confirm(`„${title}“ gibt es schon. Ersetzen? Für ein zweites Rezept vorher den Titel ändern.`);
 }

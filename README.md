@@ -51,6 +51,15 @@ Bei Hefeteig stellst du die **🌡 Raumtemperatur** ein (in der Rezeptansicht ü
 
 Die Liste ist nach Kategorien gruppiert (Kochen, Backen › Kuchen, Backen › Brot, Eis …). Die Knöpfe über der Liste filtern. Die Kategorie steht im Rezept (`category`, `subcategory`). Fehlt sie, rät die App aus Tags und Titel. Ändern geht in der Rezeptansicht mit einem Tipp auf 🏷.
 
+## Rezepte per Link übernehmen (Android-App)
+
+In der Android-App auf **＋** tippen, den Link einer Rezeptseite einfügen und **Rezept auslesen** wählen. Die App liest die Rezeptdaten, die viele Seiten für Suchmaschinen hinterlegen (schema.org/Recipe). Vor dem Speichern erscheint alles zum Prüfen und Ändern: Zutaten, Schritte, Zeiten und Kategorie.
+
+- Zeiten, Schritttitel und „Aktiv/Warten“ leitet die App aus dem Text ab. Bitte kurz kontrollieren.
+- Steht im Text eine Menge direkt vor einer Zutat („200 ml Kokosmilch“), rechnet die App sie bei anderer Portionszahl mit um.
+- Manche Seiten haben keine solchen Daten oder sperren Apps aus. Dann hilft der Weg über einen KI-Chat (siehe unten).
+- Im Browser und auf dem iPad geht das nicht, weil Browser den Zugriff auf fremde Seiten sperren.
+
 ## Rezeptformat
 
 Siehe [docs/rezeptformat.md](docs/rezeptformat.md), dort steht auch ein Prompt-Baustein für einen KI-Chat.
