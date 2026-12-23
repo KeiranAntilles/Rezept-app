@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Recipe } from '../lib/schema';
 import { computeSchedule, isNight, isSpan, kitchenBlocks, scheduleToEvents, type Schedule, type ScheduleMode } from '../lib/schedule';
-import { defaultPrefs, loadSchedulePrefs, saveSchedulePrefs, type SchedulePrefs } from '../lib/schedulePrefs';
+import { defaultPrefs, loadSchedulePrefs, saveSchedulePrefs, schedulePrefsVersion, type SchedulePrefs } from '../lib/schedulePrefs';
 import { atDayTime, dayDiff, formatClockTime, formatDayTime, formatWindow, roundTo5Min } from '../lib/timefmt';
 import { formatDurationRange } from '../lib/duration';
 import { buildIcs, shareIcs } from '../lib/ics';
@@ -14,6 +14,11 @@ export function useSchedule(recipe: Recipe, key: string = recipe.id) {
   // „jetzt“ nur minütlich ändern, damit nicht ständig neu gerechnet wird
   const now = Math.floor(tick / 60_000) * 60_000;
   const [prefs, setPrefsState] = useState<SchedulePrefs>(() => loadSchedulePrefs(key) ?? defaultPrefs(recipe, Date.now()));
+  const version = useStore(schedulePrefsVersion);
+  useEffect(() => {
+    const saved = loadSchedulePrefs(key);
+    if (saved) setPrefsState(saved);
+  }, [version, key]);
   const setPrefs = (p: SchedulePrefs) => {
     setPrefsState(p);
     saveSchedulePrefs(key, p);

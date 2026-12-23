@@ -11,6 +11,8 @@ export const wakeState = createStore<WakeState>('aus');
 
 let sentinel: WakeLockSentinel | null = null;
 let wanted = false;
+/** Offene Kochmodus-Ansichten (nebeneinander können es mehrere sein) */
+let holders = 0;
 
 export function wakeLockSupported(): boolean {
   return typeof navigator !== 'undefined' && 'wakeLock' in navigator;
@@ -36,6 +38,7 @@ const onVisibility = () => {
 };
 
 export function keepScreenOn() {
+  holders++;
   if (wanted) return;
   wanted = true;
   if (isAndroidApp) {
@@ -47,6 +50,8 @@ export function keepScreenOn() {
 }
 
 export function releaseScreen() {
+  holders = Math.max(0, holders - 1);
+  if (holders > 0) return;
   wanted = false;
   if (isAndroidApp) void Device.keepAwake({ on: false });
   document.removeEventListener('visibilitychange', onVisibility);

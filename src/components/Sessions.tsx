@@ -13,6 +13,8 @@ import {
 import { timers, now as nowStore } from '../lib/timerStore';
 import { isExpired, timerSession } from '../lib/timers';
 import { href } from '../lib/router';
+import { panesForSessions } from '../lib/panes';
+import { usePaneNav, type PaneNav } from '../lib/paneNav';
 
 /** „Krapfen“ bzw. „Krapfen (2)“ */
 export function sessionTitle(title: string, n: number): string {
@@ -34,11 +36,11 @@ export function useRunningSessions(): { sessions: RunningSession[]; byId: Map<st
 }
 
 /** Startet einen weiteren Durchgang eines Rezepts und öffnet ihn im Kochmodus. */
-export function startNewSession(recipe: Recipe) {
+export function startNewSession(recipe: Recipe, nav: PaneNav) {
   const ids = recipe.steps.map((s) => s.id);
   const n = nextSessionNumber(progress.get(), recipe.id, ids);
   startSession(sessionKey(recipe.id, n), ids, n > 1 ? loadServings(recipe) : undefined);
-  location.hash = href.cook(recipe.id, n);
+  location.hash = nav.cook(recipe.id, n);
 }
 
 /** Klingelt gerade ein Timer dieses Durchgangs? */
@@ -72,6 +74,9 @@ export function SessionSwitcher({ current }: { current: string }) {
           </a>
         );
       })}
+      <a class="session-chip" href={href.split(panesForSessions(sessions, current))}>
+        <span class="session-chip-title">◫ Nebeneinander</span>
+      </a>
     </nav>
   );
 }
@@ -105,19 +110,25 @@ export function RunningSessionsCard() {
           );
         })}
       </ul>
+      {sessions.length > 1 && (
+        <div class="step-actions">
+          <a class="btn" href={href.split(panesForSessions(sessions))}>◫ Nebeneinander anzeigen</a>
+        </div>
+      )}
     </section>
   );
 }
 
 /** Knöpfe „Kochmodus starten“ / „Weiterkochen“ / „Noch einmal parallel kochen“ in der Rezeptansicht. */
 export function CookButtons({ recipe }: { recipe: Recipe }) {
+  const nav = usePaneNav();
   const { sessions } = useRunningSessions();
   const mine = sessions.filter((s) => s.recipeId === recipe.id).sort((a, b) => a.n - b.n);
   const total = recipe.steps.length;
   if (!mine.length) {
     return (
       <div class="step-actions">
-        <a class="btn primary cook-btn" href={href.cook(recipe.id)} onClick={() => startSession(sessionKey(recipe.id), recipe.steps.map((s) => s.id))}>
+        <a class="btn primary cook-btn" href={nav.cook(recipe.id)} onClick={() => startSession(sessionKey(recipe.id), recipe.steps.map((s) => s.id))}>
           👩‍🍳 Kochmodus starten
         </a>
       </div>
@@ -127,11 +138,11 @@ export function CookButtons({ recipe }: { recipe: Recipe }) {
   return (
     <div class="step-actions">
       {mine.map((s) => (
-        <a key={s.key} class="btn primary cook-btn" href={href.cook(recipe.id, s.n)}>
+        <a key={s.key} class="btn primary cook-btn" href={nav.cook(recipe.id, s.n)}>
           👩‍🍳 Weiterkochen{several ? ` Nr. ${s.n}` : ''} ({s.progress.done.length}/{total})
         </a>
       ))}
-      <button class="btn" onClick={() => startNewSession(recipe)}>＋ Noch einmal parallel kochen</button>
+      <button class="btn" onClick={() => startNewSession(recipe, nav)}>＋ Noch einmal parallel kochen</button>
     </div>
   );
 }

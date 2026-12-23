@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import type { Ingredient, Recipe, RecipeSource } from '../lib/schema';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
-import { loadServings, saveServings, recipes, deleteRecipe } from '../data/recipes';
+import { loadServings, saveServings, servingsVersion, recipes, deleteRecipe } from '../data/recipes';
 import { exportRecipe } from '../lib/exportFile';
 import { href } from '../lib/router';
+import { EMPTY_PANE } from '../lib/panes';
+import { usePaneNav } from '../lib/paneNav';
 import { driveState } from '../lib/driveSync';
 import { formatDurationRange } from '../lib/duration';
 import { totalDuration } from '../lib/recipeStats';
@@ -18,13 +20,12 @@ import { RoomTempControl } from './RoomTempControl';
 import { CategoryLine } from './CategoryEditor';
 
 export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
-  const [servings, setServings] = useState(() => loadServings(recipe));
-  useEffect(() => setServings(loadServings(recipe)), [recipe.id]);
+  const nav = usePaneNav();
+  useStore(servingsVersion);
+  const servings = loadServings(recipe);
   const factor = scaleFactor(recipe.base_servings, servings);
   const change = (v: number) => {
-    const next = Math.max(1, Math.min(999, Math.round(v)));
-    setServings(next);
-    saveServings(recipe.id, next);
+    saveServings(recipe.id, Math.max(1, Math.min(999, Math.round(v))));
   };
   const total = totalDuration(recipe);
   const hasTimes = total.min > 0;
@@ -46,6 +47,11 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
       {recipe.source && <SourceLine source={recipe.source} />}
       <CategoryLine recipeId={recipe.id} />
       <CookButtons recipe={recipe} />
+      {!nav.inPane && (
+        <div class="step-actions">
+          <a class="btn split-btn" href={href.split([{ view: 'recipe', id: recipe.id }, EMPTY_PANE])}>◫ Neben anderem Rezept anzeigen</a>
+        </div>
+      )}
       {total.min > 0 && <p class="muted">Gesamtzeit: {formatDurationRange(total.min, total.max)}</p>}
 
       <section class="card">
@@ -153,6 +159,7 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
 /** Export und Löschen; nutzt die unveränderte Fassung (ohne Raumtemperatur-Anpassung) */
 function RecipeActions({ id }: { id: string }) {
   const drive = useStore(driveState);
+  const nav = usePaneNav();
   const raw = () => recipes.get().find((r) => r.id === id);
   const remove = async () => {
     const r = raw();
@@ -163,7 +170,7 @@ function RecipeActions({ id }: { id: string }) {
       : `„${r.title}“ von diesem Gerät löschen?`;
     if (!window.confirm(msg)) return;
     await deleteRecipe(id);
-    location.hash = href.list();
+    location.hash = nav.leave();
   };
   return (
     <div class="step-actions recipe-actions">

@@ -10,7 +10,7 @@ export function StepContent({ recipe, step, factor, onIngredient, class: cls = '
   recipe: Recipe;
   step: Step;
   factor: number;
-  onIngredient: (id: string) => void;
+  onIngredient: (id: string, from: Element) => void;
   class?: string;
 }) {
   const tokens = tokenizeContent(step.content, recipe.ingredients, factor);
@@ -21,7 +21,7 @@ export function StepContent({ recipe, step, factor, onIngredient, class: cls = '
         if (t.kind === 'quantity') return <strong key={i} class="qty">{t.text}</strong>;
         if (t.missing) return <span key={i} class="ref-missing">{t.name}</span>;
         return (
-          <a key={i} class="ing-ref" href={`#ing-${t.id}`} onClick={(e) => { e.preventDefault(); onIngredient(t.id); }}>
+          <a key={i} class="ing-ref" href={`#ing-${t.id}`} onClick={(e) => { e.preventDefault(); onIngredient(t.id, e.currentTarget as Element); }}>
             {t.quantity && <strong>{t.quantity}</strong>}
             {!t.amountOnly && <>{t.quantity ? ' ' : ''}{t.name}</>}
           </a>

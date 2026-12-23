@@ -108,6 +108,8 @@ export async function deleteRecipe(id: string) {
 
 // ---- Portionen pro Rezept (nur lokal) ----
 const SERVINGS_KEY = 'rezept.servings.v1';
+/** Zählt bei jeder Änderung hoch, damit alle offenen Ansichten eines Rezepts neu rechnen */
+export const servingsVersion = createStore(0);
 export function loadServings(recipe: Recipe): number {
   try {
     const map = JSON.parse(localStorage.getItem(SERVINGS_KEY) ?? '{}');
@@ -122,6 +124,7 @@ export function saveServings(recipeId: string, servings: number) {
     const map = JSON.parse(localStorage.getItem(SERVINGS_KEY) ?? '{}');
     map[recipeId] = servings;
     localStorage.setItem(SERVINGS_KEY, JSON.stringify(map));
+    servingsVersion.set((v) => v + 1);
   } catch {
     /* ignorieren */
   }

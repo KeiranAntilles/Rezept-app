@@ -38,7 +38,7 @@ export function StepCard({ recipe, step, index, factor, slot, when, onExport, do
         {step.repeat && step.repeat > 1 && <span class="badge">{step.repeat}×</span>}
         <TempBadge step={step} />
       </div>
-      <StepContent recipe={recipe} step={step} factor={factor} onIngredient={flashIngredient} />
+      <StepContent recipe={recipe} step={step} factor={factor} onIngredient={(id, from) => flashIngredient(id, from)} />
       <StepTimers recipe={recipe} step={step} />
       <label class="done-row">
         <input type="checkbox" checked={done} onChange={onToggleDone} />
@@ -48,8 +48,9 @@ export function StepCard({ recipe, step, index, factor, slot, when, onExport, do
   );
 }
 
-export function flashIngredient(id: string) {
-  const el = document.getElementById(`ing-${id}`);
+/** Sucht nur im selben Rezept: nebeneinander können mehrere Rezepte dieselben Zutaten-IDs haben. */
+export function flashIngredient(id: string, from: Element) {
+  const el = from.closest('.recipe')?.querySelector<HTMLElement>(`[id="${CSS.escape(`ing-${id}`)}"]`);
   if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   el.classList.remove('flash');

@@ -1,9 +1,10 @@
 import { useStore } from '../lib/store';
 import { timers, now, restart, remove, addMinute } from '../lib/timerStore';
 import { sortForBar, remainingMs, isExpired, timerSession } from '../lib/timers';
-import { parseSessionKey } from '../lib/progress';
+import { goTo, parseSessionKey, updateProgress } from '../lib/progress';
 import { formatClock } from '../lib/duration';
-import { href } from '../lib/router';
+import { href, route } from '../lib/router';
+import { recipes } from '../data/recipes';
 
 export function TimerBar() {
   const list = useStore(timers);
@@ -19,7 +20,7 @@ export function TimerBar() {
         return (
           <div class={`timer-chip ${done ? 'ringing' : ''}`} key={t.id}>
             <div class="timer-progress" style={{ width: `${pct}%` }} />
-            <a class="timer-info" href={timerHref(t)} onClick={() => scrollToStep(t.stepId)}>
+            <a class="timer-info" href={timerHref(t)} onClick={(e) => openTimer(e, t)}>
               <span class="timer-label">{t.label}{many && t.recipeTitle && <span class="timer-recipe"> · {t.recipeTitle}</span>}</span>
               <span class="timer-time" aria-live={done ? 'assertive' : 'off'}>
                 {done ? 'Fertig!' : formatClock(remainingMs(t, n))}
@@ -50,6 +51,22 @@ function timerHref(t: { recipeId: string; sessionKey?: string }): string {
   const { n } = parseSessionKey(timerSession(t));
   // weitere Durchgänge gibt es nur im Kochmodus
   return n > 1 ? href.cook(t.recipeId, n) : href.recipe(t.recipeId);
+}
+
+/** Ist das Rezept nebeneinander schon zu sehen, dort zum Schritt gehen statt die Ansicht zu verlassen. */
+function openTimer(e: Event, t: { recipeId: string; sessionKey?: string; stepId: string }) {
+  const r = route.get();
+  if (r.name !== 'split') return scrollToStep(t.stepId);
+  const session = timerSession(t);
+  const pane = document.querySelector<HTMLElement>(`.pane[data-session="${CSS.escape(session)}"]`);
+  if (!pane) return scrollToStep(t.stepId);
+  e.preventDefault();
+  pane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const step = pane.querySelector(`[id="${CSS.escape(`step-${t.stepId}`)}"]`);
+  if (step) return step.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const ids = recipes.get().find((x) => x.id === t.recipeId)?.steps.map((s) => s.id) ?? [];
+  const index = ids.indexOf(t.stepId);
+  if (index >= 0) updateProgress(session, ids, (p) => goTo(p, index, ids.length, Date.now()));
 }
 
 function scrollToStep(stepId: string) {

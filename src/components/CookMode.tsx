@@ -4,11 +4,11 @@ import { useStore } from '../lib/store';
 import { progress, getProgress, updateProgress, goTo, setDone, nextOpenIndex, resetProgress, startSession, setSessionServings } from '../lib/progress';
 import { detectSwipe } from '../lib/swipe';
 import { keepScreenOn, releaseScreen, wakeState } from '../lib/wakeLock';
-import { saveServings } from '../data/recipes';
+import { saveServings, servingsVersion } from '../data/recipes';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
 import { formatDurationRange } from '../lib/duration';
 import { formatWindow } from '../lib/timefmt';
-import { href } from '../lib/router';
+import { usePaneNav } from '../lib/paneNav';
 import { StepContent, StepTimers } from './StepParts';
 import { useSchedule } from './SchedulePlanner';
 import { SessionSwitcher, sessionServings, sessionTitle } from './Sessions';
@@ -16,6 +16,9 @@ import { RoomTempControl, TempBadge } from './RoomTempControl';
 
 export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recipe; session?: string; n?: number }) {
   useStore(progress);
+  useStore(servingsVersion);
+  const nav = usePaneNav();
+  const root = useRef<HTMLDivElement>(null);
   const wake = useStore(wakeState);
   const stepIds = recipe.steps.map((s) => s.id);
   const prog = getProgress(session, stepIds);
@@ -29,10 +32,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
   const changeServings = (v: number) => {
     const next = Math.max(1, Math.min(999, Math.round(v)));
     if (n > 1) setSessionServings(session, stepIds, next);
-    else {
-      saveServings(recipe.id, next);
-      progress.set({ ...progress.get() }); // neu zeichnen
-    }
+    else saveServings(recipe.id, next);
   };
   const { now, schedule } = useSchedule(recipe, session);
   const slot = schedule.steps[idx];
@@ -58,7 +58,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
 
   const go = (i: number) => {
     updateProgress(session, stepIds, (p) => goTo(p, i, stepIds.length, Date.now()));
-    window.scrollTo(0, 0);
+    (root.current?.closest('.pane-body') ?? window).scrollTo(0, 0);
   };
   const prev = () => go(idx - 1);
   const next = () => go(idx + 1);
@@ -73,6 +73,8 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      // nebeneinander gelten die Tasten nur für die zuletzt angeklickte Spalte
+      if (nav.inPane && !root.current?.closest('.pane')?.contains(document.activeElement)) return;
       if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'Escape') setSheet(null);
@@ -95,25 +97,25 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
 
   if (finished || (allDone && idx === stepIds.length - 1 && isDone)) {
     return (
-      <div class="cook">
+      <div class="cook" ref={root}>
         <div class="cook-finished">
           <div class="cook-finished-icon">🎉</div>
           <h1>Fertig!</h1>
           <p class="lead">Alle Schritte von „{title}“ sind erledigt. Guten Appetit!</p>
           <div class="step-actions">
-            <a class="btn primary" href={href.recipe(recipe.id)}>Zurück zum Rezept</a>
+            <a class="btn primary" href={nav.recipe(recipe.id)}>Zurück zum Rezept</a>
             <button class="btn" onClick={() => { resetProgress(session); startSession(session, stepIds); setFinished(false); }}>Noch einmal von vorn</button>
           </div>
-          <SessionSwitcher current={session} />
+          {!nav.inPane && <SessionSwitcher current={session} />}
         </div>
       </div>
     );
   }
 
   return (
-    <div class="cook">
+    <div class="cook" ref={root}>
       <header class="cook-top">
-        <a class="icon-btn" href={href.recipe(recipe.id)} aria-label="Kochmodus schließen" title="Schließen (der Fortschritt bleibt erhalten)">✕</a>
+        <a class="icon-btn" href={nav.recipe(recipe.id)} aria-label="Kochmodus schließen" title="Zurück zum Rezept (der Fortschritt bleibt erhalten)">{nav.inPane ? '📖' : '✕'}</a>
         <div class="cook-pos">
           {n > 1 && <span class="cook-session">{title}</span>}
           <strong>Schritt {idx + 1}</strong> von {stepIds.length}
@@ -124,7 +126,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
         <button class="btn cook-ing-btn" onClick={() => setSheet('')}>Zutaten</button>
       </header>
 
-      <SessionSwitcher current={session} />
+      {!nav.inPane && <SessionSwitcher current={session} />}
 
       <nav class="cook-dots" aria-label="Schritte">
         {recipe.steps.map((s, i) => (
