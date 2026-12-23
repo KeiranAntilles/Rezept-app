@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.keiranantilles.rezepte",
+  "appName": "Rezepte",
+  "webDir": "dist",
+  "backgroundColor": "#14110f"
+}

@@ -1,4 +1,5 @@
 import type { Recipe } from './schema';
+import { Device, isAndroidApp } from './native';
 import { fileNameFor, serializeRecipe } from './sync';
 
 /**
@@ -8,6 +9,7 @@ import { fileNameFor, serializeRecipe } from './sync';
 export async function exportRecipe(recipe: Recipe): Promise<void> {
   const name = fileNameFor(recipe);
   const text = serializeRecipe(recipe);
+  if (isAndroidApp) return Device.shareFile({ name, text, mime: 'application/json' });
   const file = new File([text], name, { type: 'application/json' });
   const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   if (touch && navigator.canShare?.({ files: [file] })) {

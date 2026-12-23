@@ -4,6 +4,7 @@
  * wird sie neu angefordert.
  */
 import { createStore } from './store';
+import { Device, isAndroidApp } from './native';
 
 export type WakeState = 'aus' | 'an' | 'nicht-unterstuetzt' | 'fehler';
 export const wakeState = createStore<WakeState>('aus');
@@ -37,12 +38,17 @@ const onVisibility = () => {
 export function keepScreenOn() {
   if (wanted) return;
   wanted = true;
+  if (isAndroidApp) {
+    void Device.keepAwake({ on: true }).then(() => wanted && wakeState.set('an'), () => wakeState.set('fehler'));
+    return;
+  }
   document.addEventListener('visibilitychange', onVisibility);
   void acquire();
 }
 
 export function releaseScreen() {
   wanted = false;
+  if (isAndroidApp) void Device.keepAwake({ on: false });
   document.removeEventListener('visibilitychange', onVisibility);
   void sentinel?.release();
   sentinel = null;

@@ -4,7 +4,8 @@
 import { createStore } from './store';
 import { DEFAULT_FOLDER_NAME } from '../config';
 import { DriveClient, DriveAuthError, DriveNotFoundError, type DriveFolder } from './drive';
-import { AuthCancelled, clearToken, currentToken, isDriveConfigured, preloadGis, requestToken, revokeToken } from './googleAuth';
+import { AuthCancelled, clearToken, currentToken, isDriveConfigured, preloadGis, requestToken, revokeToken, silentToken } from './googleAuth';
+import { isAndroidApp } from './native';
 import { syncFolder, type SyncNotice } from './sync';
 import { getRepo, onLocalChange, refreshRecipes, unsyncedCount } from '../data/recipes';
 
@@ -83,6 +84,7 @@ async function run(token: string): Promise<void> {
     again = true;
     return running;
   }
+  let renewed = false;
   running = (async () => {
     do {
       again = false;
@@ -102,7 +104,15 @@ async function run(token: string): Promise<void> {
       } catch (e) {
         await refreshRecipes();
         if (e instanceof DriveAuthError) {
-          clearToken();
+          await clearToken(token);
+          const fresh = renewed ? undefined : await silentToken(settings.email);
+          if (fresh) {
+            // Android: Token war abgelaufen, mit dem neuen noch einmal
+            renewed = true;
+            token = fresh;
+            again = true;
+            continue;
+          }
           setState('needs-login', 'Bitte erneut anmelden, um abzugleichen.');
         } else if (e instanceof DriveNotFoundError) {
           setState('error', `Der Ordner „${folder.name}“ ist nicht mehr erreichbar (gelöscht oder Freigabe entzogen). Bitte einen anderen Ordner wählen.`);
@@ -120,12 +130,18 @@ async function run(token: string): Promise<void> {
   return running;
 }
 
+function setNeedsLogin() {
+  setState('needs-login', unsyncedCount.get() ? 'Änderungen warten auf den Abgleich. Zum Abgleichen kurz anmelden.' : undefined);
+}
+
 /** Abgleich ohne Rückfrage, nur wenn ein gültiges Token vorliegt */
 export function autoSync() {
   if (!isDriveConfigured() || !settings.folder) return;
   const token = currentToken();
   if (token && navigator.onLine) void run(token);
-  else if (!token) setState('needs-login', unsyncedCount.get() ? 'Änderungen warten auf den Abgleich. Zum Abgleichen kurz anmelden.' : undefined);
+  else if (!token && isAndroidApp && navigator.onLine) {
+    void silentToken(settings.email).then((t) => (t ? run(t) : setNeedsLogin()));
+  } else if (!token && !isAndroidApp) setNeedsLogin();
 }
 
 function errorText(e: unknown): string {
@@ -204,7 +220,7 @@ export async function folderClientInteractive(): Promise<DriveClient> {
 }
 
 export async function signOut() {
-  await revokeToken();
+  await revokeToken(settings.email);
   saveSettings({ email: undefined, folder: undefined });
   setState('signed-out');
 }
@@ -216,7 +232,7 @@ export function initDriveSync() {
   preloadGis();
   if (!settings.folder) setState('signed-out');
   else {
-    setState(currentToken() ? 'idle' : 'needs-login');
+    setState(currentToken() || isAndroidApp ? 'idle' : 'needs-login');
     autoSync();
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
