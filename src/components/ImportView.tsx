@@ -1,4 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { useStore } from '../lib/store';
+import { sharedText } from '../lib/sharedLink';
 import { normalizeSource, parseRecipeText } from '../lib/schema';
 import { saveRecipe, recipes } from '../data/recipes';
 import { href } from '../lib/router';
@@ -33,6 +35,13 @@ export function ImportView() {
     setDraft(d);
     window.scrollTo(0, 0);
   };
+  // Neuer Link aus dem Teilen-Menü, während noch ein Entwurf offen ist
+  const shared = useStore(sharedText);
+  useEffect(() => {
+    if (!shared || !draft) return;
+    if (window.confirm('Der geöffnete Entwurf ist noch nicht gespeichert. Verwerfen und das neue Rezept auslesen?')) show();
+    else sharedText.set('');
+  }, [shared]);
   if (draft) return <DraftEditor initial={draft} onSave={(r) => void store(r)} onCancel={() => show()} />;
 
   return (

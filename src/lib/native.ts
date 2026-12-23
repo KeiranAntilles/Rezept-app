@@ -44,6 +44,9 @@ export const GoogleAuth = registerPlugin<{
 export const Device = registerPlugin<{
   keepAwake(o: { on: boolean }): Promise<void>;
   shareFile(o: { name: string; text: string; mime: string; open?: boolean }): Promise<void>;
+  /** Aus einer anderen App geteilter Text (nur einmal) */
+  takeShared(): Promise<{ text?: string }>;
+  addListener(event: 'shared', fn: () => void): Promise<PluginListenerHandle>;
 }>('Device');
 
 /** Symbole in Status- und Navigationsleiste passend zum Farbschema der App */

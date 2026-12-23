@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.WindowManager;
 import androidx.core.content.FileProvider;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -14,9 +15,43 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-/** Was der Browser kann, die eingebettete Ansicht aber nicht: Dateien weitergeben, Bildschirm anlassen. */
+/** Was der Browser kann, die eingebettete Ansicht aber nicht: Dateien weitergeben, Bildschirm anlassen, Geteiltes annehmen. */
 @CapacitorPlugin(name = "Device")
 public class DevicePlugin extends Plugin {
+
+    /** Aus einer anderen App geteilter Text, bis die App ihn abholt */
+    private String shared;
+
+    @Override
+    public void load() {
+        receive(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        if (receive(intent)) notifyListeners("shared", new JSObject());
+    }
+
+    private synchronized boolean receive(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return false;
+        // Über „Letzte Apps“ geöffnet: Android liefert den alten Auftrag noch einmal
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
+        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        // Nur einmal annehmen, auch wenn die Ansicht neu aufgebaut wird
+        intent.removeExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.length() == 0) return false;
+        shared = text.toString();
+        return true;
+    }
+
+    @PluginMethod
+    public synchronized void takeShared(PluginCall call) {
+        JSObject result = new JSObject();
+        if (shared != null) result.put("text", shared);
+        shared = null;
+        call.resolve(result);
+    }
 
     @PluginMethod
     public void keepAwake(PluginCall call) {
