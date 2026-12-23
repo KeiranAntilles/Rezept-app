@@ -128,6 +128,22 @@ public class AppTest {
         }
     }
 
+    /** Eine fremde Seite ohne Rezept: zeigt, dass die App Seiten außerhalb des Browsers laden kann. */
+    @Test
+    public void liestFremdeSeitePerLink() throws Exception {
+        wake();
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            waitFor("App geladen", () -> js(app, "!!document.querySelector('.brand')").equals("true"));
+            js(app, "location.hash = '#/import'");
+            waitFor("Linkfeld", () -> js(app, "!!document.querySelector('input[inputmode=url]')").equals("true"));
+            js(app, "(() => { const i = document.querySelector('input[inputmode=url]'); i.value = 'github.com/about'; i.dispatchEvent(new Event('input', { bubbles: true })); })()");
+            waitFor("Knopf aktiv", () -> js(app, "!document.querySelector('form button[type=submit]').disabled").equals("true"));
+            js(app, "document.querySelector('form button[type=submit]').click()");
+            waitFor("Seite gelesen", () -> js(app, "document.body.innerText.includes('kein lesbares Rezept')").equals("true"));
+            screenshot("link-import");
+        }
+    }
+
     // ---------- Hilfen ----------
 
     private void send(String action, String id) {

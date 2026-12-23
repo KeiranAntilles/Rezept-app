@@ -204,6 +204,23 @@ a { color: var(--accent); }
 .timer-chip.ringing .chip-btn.primary { background: #fff; color: var(--ring); border-color: #fff; }
 .timer-chip.ringing .timer-progress { display: none; }
 
+/* ---------- Ausgelesenes Rezept prüfen ---------- */
+.draft-ings { list-style: none; padding: 0; margin: 0 0 12px; }
+.draft-ing {
+  display: grid; grid-template-columns: 1fr 1.3fr var(--tap); gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.draft-ing .wide { grid-column: 1 / -1; }
+.draft-ing input, .draft-title {
+  width: 100%; min-width: 0; min-height: 46px; font: inherit; padding: 6px 10px; border-radius: 10px;
+  border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
+}
+.draft-title { font-weight: 700; }
+@media (min-width: 640px) {
+  .draft-ing { grid-template-columns: 5em 7em 1fr 1fr var(--tap); }
+  .draft-ing .wide { grid-column: auto; }
+  .draft-ing .icon-btn { order: 1; }
+}
+
 /* ---------- Zeitplan ---------- */
 .segmented { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--radius); margin: 12px 0; }
 .segmented button {
@@ -251,6 +268,12 @@ a { color: var(--accent); }
   min-height: var(--tap); font: inherit; padding: 8px 12px; border-radius: var(--radius);
   border: 2px solid var(--border); background: var(--surface-2); color: var(--text);
 }
+.field textarea { font: inherit; padding: 8px 12px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface-2); color: var(--text); resize: vertical; }
+.field > span { color: var(--muted); font-size: .95rem; }
+.field-row { display: flex; gap: 10px; }
+.field-row .field { flex: 1 1 0; min-width: 0; }
+.field-row .field.narrow { flex: 0 0 6em; }
+.field input, .field textarea { width: 100%; }
 .source { margin-top: -4px; overflow-wrap: anywhere; }
 
 /* ---------- Zeitplan in der Zubereitung ---------- */
