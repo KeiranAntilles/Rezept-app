@@ -87,7 +87,7 @@ export function sameRecipe(a: Recipe, b: Recipe): boolean {
   return canonical(a) === canonical(b);
 }
 
-function canonical(v: unknown): string {
+export function canonical(v: unknown): string {
   return JSON.stringify(v, (_k, val) =>
     val && typeof val === 'object' && !Array.isArray(val)
       ? Object.fromEntries(Object.keys(val).sort().map((k) => [k, (val as Record<string, unknown>)[k]]))

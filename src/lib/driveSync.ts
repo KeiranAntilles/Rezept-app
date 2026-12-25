@@ -7,7 +7,9 @@ import { DriveClient, DriveAuthError, DriveNotFoundError, type DriveFolder } fro
 import { AuthCancelled, clearToken, currentToken, isDriveConfigured, preloadGis, requestToken, revokeToken, silentToken } from './googleAuth';
 import { isAndroidApp } from './native';
 import { syncFolder, type SyncNotice } from './sync';
-import { getRepo, onLocalChange, refreshRecipes, unsyncedCount } from '../data/recipes';
+import { ProgressSync } from './progressSync';
+import { progress, saveProgress } from './progress';
+import { applyServings, getRepo, onLocalChange, refreshRecipes, servingsVersion, servingsWithTime, unsyncedCount } from '../data/recipes';
 
 const SETTINGS_KEY = 'rezept.drive.v1';
 const NOTICES_KEY = 'rezept.sync-notices.v1';
@@ -101,6 +103,7 @@ async function run(token: string): Promise<void> {
         addNotices(res.notices);
         await refreshRecipes();
         setState('idle');
+        void syncProgress();
       } catch (e) {
         await refreshRecipes();
         if (e instanceof DriveAuthError) {
@@ -172,6 +175,7 @@ export async function connect(): Promise<void> {
     const api = client(token);
     const email = await api.userEmail();
     if (settings.email && email !== settings.email) saveSettings({ folder: undefined });
+    progressSync = newProgressSync();
     saveSettings({ email });
     let folder = settings.folder;
     if (folder) {
@@ -225,6 +229,108 @@ export async function signOut() {
   setState('signed-out');
 }
 
+// ---- Kochfortschritt zwischen den eigenen Geräten ----
+
+/** So oft wird bei offenem Rezept nachgesehen, ob ein anderes Gerät etwas geändert hat */
+const PROGRESS_POLL_MS = 10_000;
+/** Kontrolle nach dem Hochladen, falls ein anderes Gerät im selben Moment gespeichert hat */
+const PROGRESS_VERIFY_MS = 5_000;
+
+export const progressError = createStore<string | undefined>(undefined);
+
+/** true, während abgeglichener Fortschritt übernommen wird (löst keinen neuen Abgleich aus) */
+let applying = false;
+function newProgressSync() {
+  return new ProgressSync({
+    read: () => ({ sessions: progress.get(), servings: servingsWithTime() }),
+    apply: (next) => {
+      applying = true;
+      try {
+        saveProgress(next.sessions);
+        applyServings(next.servings);
+      } finally {
+        applying = false;
+      }
+    },
+  });
+}
+let progressSync = newProgressSync();
+let progressRunning = false;
+let progressAgain = false;
+let progressTimer: ReturnType<typeof setTimeout> | undefined;
+
+function syncProgressIn(ms: number) {
+  clearTimeout(progressTimer);
+  progressTimer = setTimeout(() => {
+    progressTimer = undefined;
+    void syncProgress();
+  }, ms);
+}
+
+/** Gleicht den Kochfortschritt still im Hintergrund ab. Ohne gültige Anmeldung passiert nichts. */
+async function syncProgress(): Promise<void> {
+  const status = driveState.get().status;
+  if (!isDriveConfigured() || !settings.folder || !navigator.onLine || status === 'needs-login' || status === 'signed-out') return;
+  if (progressRunning) {
+    progressAgain = true;
+    return;
+  }
+  progressRunning = true;
+  const engine = progressSync;
+  let renewed = false;
+  try {
+    do {
+      progressAgain = false;
+      const token = currentToken() ?? (await silentToken(settings.email));
+      if (!token) return setNeedsLogin();
+      try {
+        const uploaded = await engine.sync(client(token).progressApi());
+        progressError.set(undefined);
+        if (uploaded) syncProgressIn(PROGRESS_VERIFY_MS);
+      } catch (e) {
+        if (e instanceof DriveAuthError) {
+          await clearToken(token);
+          if (!isAndroidApp || renewed) return setState('needs-login', 'Bitte erneut anmelden, um abzugleichen.');
+          renewed = true;
+          progressAgain = true;
+        } else if (!(e instanceof TypeError)) {
+          // TypeError = keine Verbindung: Der nächste Versuch kommt von selbst
+          progressError.set(errorText(e));
+        }
+      }
+    } while (progressAgain && engine === progressSync);
+  } finally {
+    progressRunning = false;
+  }
+}
+
+let watchers = 0;
+let poll: ReturnType<typeof setInterval> | undefined;
+/** Solange ein Rezept offen ist, regelmäßig nach Änderungen anderer Geräte sehen. Liefert die Abmeldung. */
+export function watchProgress(): () => void {
+  if (++watchers === 1) {
+    void syncProgress();
+    poll = setInterval(() => {
+      if (document.visibilityState === 'visible') void syncProgress();
+    }, PROGRESS_POLL_MS);
+  }
+  return () => {
+    if (--watchers === 0) clearInterval(poll);
+  };
+}
+
+function initProgressSync() {
+  const changed = () => {
+    if (!applying) syncProgressIn(1500);
+  };
+  progress.subscribe(changed);
+  servingsVersion.subscribe(changed);
+  // Handy weggelegt: noch schnell hochladen, bevor der Browser die Seite anhält
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && progressTimer !== undefined) void syncProgress();
+  });
+}
+
 export function initDriveSync() {
   if (!isDriveConfigured()) return setState('off');
   settings = loadSettings();
@@ -235,6 +341,7 @@ export function initDriveSync() {
     setState(currentToken() || isAndroidApp ? 'idle' : 'needs-login');
     autoSync();
   }
+  initProgressSync();
   let timer: ReturnType<typeof setTimeout> | undefined;
   onLocalChange(() => {
     clearTimeout(timer);

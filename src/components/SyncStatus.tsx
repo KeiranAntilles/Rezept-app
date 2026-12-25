@@ -1,6 +1,7 @@
+import { useEffect } from 'preact/hooks';
 import { useStore } from '../lib/store';
 import { href } from '../lib/router';
-import { driveState, syncNotices, dismissNotice, syncNow } from '../lib/driveSync';
+import { driveState, syncNotices, dismissNotice, syncNow, watchProgress } from '../lib/driveSync';
 import { unsyncedCount } from '../data/recipes';
 
 /** Wolke in der Kopfzeile: zeigt den Zustand des Drive-Abgleichs */
@@ -19,6 +20,19 @@ export function SyncBadge() {
     <a class={`icon-btn sync-badge ${s.status === 'syncing' ? 'spin' : ''}`} href={href.drive()} aria-label={title} title={title}>
       ☁{warn ? <span class="badge-dot warn">!</span> : pending && s.status !== 'syncing' ? <span class="badge-dot">{pending}</span> : null}
     </a>
+  );
+}
+
+/** Im offenen Rezept: Anmeldung abgelaufen, der Kochfortschritt kommt auf den anderen Geräten nicht an */
+export function ProgressSyncHint() {
+  const s = useStore(driveState);
+  useEffect(watchProgress, []);
+  if (s.status !== 'needs-login') return null;
+  return (
+    <p class="progress-sync-hint">
+      ☁ Fortschritt wird gerade nicht abgeglichen.{' '}
+      <button class="link-btn" onClick={() => void syncNow()}>Erneut anmelden</button>
+    </p>
   );
 }
 

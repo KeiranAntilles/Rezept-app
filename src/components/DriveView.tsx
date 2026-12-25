@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useStore } from '../lib/store';
-import { driveState, connect, syncNow, signOut, selectFolder, folderClient, folderClientInteractive, syncNotices } from '../lib/driveSync';
+import { driveState, connect, syncNow, signOut, selectFolder, folderClient, folderClientInteractive, syncNotices, progressError } from '../lib/driveSync';
 import type { DriveClient, DriveFolder } from '../lib/drive';
 import { isDriveConfigured } from '../lib/googleAuth';
 import { unsyncedCount, storagePersistent } from '../data/recipes';
@@ -18,6 +18,7 @@ export function DriveView() {
   const pending = useStore(unsyncedCount);
   const persistent = useStore(storagePersistent);
   const notices = useStore(syncNotices);
+  const progressProblem = useStore(progressError);
   const [picking, setPicking] = useState(false);
 
   if (!isDriveConfigured()) {
@@ -69,6 +70,7 @@ export function DriveView() {
             <p>Die Anmeldung ist abgelaufen (Google verlangt das regelmäßig). Ein Tipp auf „Jetzt abgleichen“ meldet dich wieder an.</p>
           )}
           {s.message && s.status !== 'syncing' && <p class={s.status === 'error' ? 'errors' : 'muted'} role="status">{s.message}</p>}
+          {progressProblem && <p class="errors" role="status">Kochfortschritt: {progressProblem}</p>}
           <div class="step-actions">
             <button class="btn primary" disabled={busy} onClick={() => void syncNow()}>Jetzt abgleichen</button>
             <button class="btn" disabled={busy} onClick={() => setPicking(!picking)}>Anderen Ordner wählen</button>
@@ -94,7 +96,8 @@ export function DriveView() {
         <li>Abgeglichen wird beim Öffnen der App, nach jeder Änderung und mit „Jetzt abgleichen“. Ohne Internet bleiben alle Rezepte auf dem Gerät nutzbar.</li>
         <li>Wurde ein Rezept auf zwei Geräten geändert, gilt die neuere Fassung. Die andere bleibt als „… (Konflikt Datum)“ erhalten.</li>
         <li>Gelöschte Rezepte landen im Drive-Papierkorb und lassen sich dort 30 Tage lang wiederherstellen.</li>
-        <li>Timer, Fortschritt und Portionen bleiben auf dem jeweiligen Gerät.</li>
+        <li>Abgehakte Schritte, laufende Kochdurchgänge und Portionen gelten auf allen Geräten, die mit deinem Google-Konto angemeldet sind. Sie liegen in einer eigenen Datei außerhalb des Ordners. Wer den Ordner mitbenutzt, sieht sie nicht.</li>
+        <li>Timer und Raumtemperatur bleiben auf dem jeweiligen Gerät.</li>
         <li>Für die Familie: Ordner in Google Drive freigeben (Bearbeiter). Die anderen wählen ihn dann hier unter „Anderen Ordner wählen“ → „Für mich freigegeben“.</li>
       </ul>
     </section>

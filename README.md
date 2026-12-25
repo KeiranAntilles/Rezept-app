@@ -34,7 +34,7 @@ Im Rezept oben auf **👩‍🍳 Kochmodus starten** tippen.
 - **✓ Erledigt, weiter** hakt den Schritt ab und springt zum nächsten offenen. Abhaken geht auch in der normalen Rezeptansicht.
 - **Zutaten:** Der Knopf oben rechts oder ein Tipp auf eine Zutat im Text zeigt die Zutatenliste (mit der aktuellen Portionszahl).
 - **Bildschirm bleibt an**, solange ein Rezept offen ist, in der Rezeptansicht und im Kochmodus (dort steht oben „☀ bleibt an“). In der Rezeptliste geht er wie gewohnt aus. Das klappt auf Android, am PC und auf dem iPad ab iPadOS 18.4.
-- Der Fortschritt (abgehakte Schritte, aktueller Schritt) bleibt **nur auf diesem Gerät** gespeichert, auch nach Neuladen. Nach zwei Wochen ohne Änderung wird er verworfen. „Abhaken zurücksetzen“ in der Rezeptansicht fängt neu an.
+- Der Fortschritt (abgehakte Schritte, aktueller Schritt) bleibt gespeichert, auch nach Neuladen. Mit Google Drive verbunden gilt er **auf allen deinen Geräten** (siehe „Wie der Abgleich funktioniert“). Nach zwei Wochen ohne Änderung wird er verworfen. „Abhaken zurücksetzen“ in der Rezeptansicht fängt neu an.
 
 ## Mehrere Rezepte gleichzeitig
 
@@ -229,7 +229,7 @@ Damit die App auf Google Drive zugreifen darf, muss sie einmalig bei Google ange
 
 **Gut zu wissen:**
 - Eine Anmeldung gilt eine Stunde. Danach reicht ein Tipp auf „Jetzt abgleichen“; das Google-Fenster schließt sich meist sofort wieder. Im Testmodus fragt Google etwa alle 7 Tage erneut nach der Erlaubnis.
-- Die App bekommt Zugriff auf das ganze Drive (anders lassen sich fremd angelegte Dateien und freigegebene Ordner nicht lesen), arbeitet aber nur im gewählten Ordner.
+- Die App bekommt Zugriff auf das ganze Drive (anders lassen sich fremd angelegte Dateien und freigegebene Ordner nicht lesen), arbeitet aber nur im gewählten Ordner und in ihrer Datei für den Kochfortschritt.
 - Abgemeldet und offline funktioniert die App weiter mit den Rezepten auf dem Gerät.
 
 ### Rezepte mit der Familie teilen
@@ -244,7 +244,10 @@ Damit die App auf Google Drive zugreifen darf, muss sie einmalig bei Google ange
 - Abgeglichen wird beim Öffnen der App, kurz nach jeder Änderung und mit „Jetzt abgleichen“.
 - Wurde ein Rezept auf zwei Geräten geändert, gilt die neuere Fassung. Die andere bleibt als eigenes Rezept „Titel (Konflikt JJJJ-MM-TT HH-MM)“ erhalten, und die App zeigt einen Hinweis.
 - Löschen verschiebt die Datei in den Drive-Papierkorb (30 Tage wiederherstellbar).
-- Timer, abgehakte Schritte, Portionen und Raumtemperatur bleiben auf dem jeweiligen Gerät.
+- **Kochfortschritt:** Abgehakte Schritte, laufende Kochdurchgänge, aktueller Schritt und Portionen gelten auf allen Geräten, die mit demselben Google-Konto angemeldet sind. Ein offenes Rezept sieht alle 10 Sekunden nach Änderungen.
+  - Pro Schritt gilt der letzte Tipp. Ohne Internet oder nach Ablauf der Anmeldung geht das Kochen normal weiter; der Stand wird später zusammengeführt.
+  - Gespeichert wird in der Datei „Rezepte-App Kochfortschritt.json“ in „Meine Ablage“, nicht im Ordner „Rezepte“. Wer den geteilten Ordner nutzt, sieht deinen Fortschritt also nicht.
+- Timer und Raumtemperatur bleiben auf dem jeweiligen Gerät.
 - Ein Rezept lässt sich unten in der Rezeptansicht als Datei exportieren.
 
 ## Lizenz
