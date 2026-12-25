@@ -19,9 +19,11 @@ import { CookButtons } from './Sessions';
 import { RoomTempControl } from './RoomTempControl';
 import { CategoryLine } from './CategoryEditor';
 import { Videos } from './Videos';
+import { useScreenOn } from '../lib/wakeLock';
 
 export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
   const nav = usePaneNav();
+  useScreenOn();
   useStore(servingsVersion);
   const servings = loadServings(recipe);
   const factor = scaleFactor(recipe.base_servings, servings);

@@ -33,7 +33,7 @@ Im Rezept oben auf **👩‍🍳 Kochmodus starten** tippen.
 - **Weiter und zurück:** nach links oder rechts wischen, die Pfeile unten oder am PC die Pfeiltasten. Die Striche oben zeigen alle Schritte, erledigte sind ausgefüllt, Warteschritte gestrichelt. Ein Tipp springt zu dem Schritt.
 - **✓ Erledigt, weiter** hakt den Schritt ab und springt zum nächsten offenen. Abhaken geht auch in der normalen Rezeptansicht.
 - **Zutaten:** Der Knopf oben rechts oder ein Tipp auf eine Zutat im Text zeigt die Zutatenliste (mit der aktuellen Portionszahl).
-- **Bildschirm bleibt an**, solange der Kochmodus offen ist („☀ bleibt an“ oben). Das klappt auf Android, am PC und auf dem iPad ab iPadOS 18.4.
+- **Bildschirm bleibt an**, solange ein Rezept offen ist, in der Rezeptansicht und im Kochmodus (dort steht oben „☀ bleibt an“). In der Rezeptliste geht er wie gewohnt aus. Das klappt auf Android, am PC und auf dem iPad ab iPadOS 18.4.
 - Der Fortschritt (abgehakte Schritte, aktueller Schritt) bleibt **nur auf diesem Gerät** gespeichert, auch nach Neuladen. Nach zwei Wochen ohne Änderung wird er verworfen. „Abhaken zurücksetzen“ in der Rezeptansicht fängt neu an.
 
 ## Mehrere Rezepte gleichzeitig
@@ -147,7 +147,7 @@ Gut zu wissen auf dem iPad:
 
 - **Ton:** Der Alarmton folgt der Medienlautstärke. Ist sie ganz leise, hörst du nichts. Er spielt erst, nachdem du einmal in die App getippt hast.
 - **Benachrichtigungen verwalten:** iPad-**Einstellungen → Mitteilungen → Rezepte**. Ein aktiver **Fokus** (z. B. „Nicht stören“, Mond-Symbol im Kontrollzentrum) unterdrückt sie.
-- **Bildschirm anlassen:** Der Kochmodus hält den Bildschirm wach (ab iPadOS 18.4). Wenn das nicht klappt: **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** z. B. auf „Nie“ stellen, solange du kochst.
+- **Bildschirm anlassen:** Ein offenes Rezept hält den Bildschirm wach (ab iPadOS 18.4). Wenn das nicht klappt: **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** z. B. auf „Nie“ stellen, solange du kochst.
 - **Vibration** gibt es auf dem iPad nicht.
 
 ## Android-App (empfohlen für das Handy)

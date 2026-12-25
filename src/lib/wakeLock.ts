@@ -1,8 +1,9 @@
 /**
- * Hält den Bildschirm an, solange der Kochmodus offen ist (Screen Wake Lock API).
+ * Hält den Bildschirm an, solange ein Rezept oder der Kochmodus offen ist (Screen Wake Lock API).
  * Der Browser gibt die Sperre frei, wenn die App in den Hintergrund geht; beim Zurückkehren
  * wird sie neu angefordert.
  */
+import { useEffect } from 'preact/hooks';
 import { createStore } from './store';
 import { Device, isAndroidApp } from './native';
 
@@ -11,7 +12,8 @@ export const wakeState = createStore<WakeState>('aus');
 
 let sentinel: WakeLockSentinel | null = null;
 let wanted = false;
-/** Offene Kochmodus-Ansichten (nebeneinander können es mehrere sein) */
+let pending = false;
+/** Offene Rezepte und Kochmodus-Ansichten (nebeneinander können es mehrere sein) */
 let holders = 0;
 
 export function wakeLockSupported(): boolean {
@@ -19,23 +21,31 @@ export function wakeLockSupported(): boolean {
 }
 
 async function acquire() {
-  if (!wanted || document.visibilityState !== 'visible') return;
+  if (!wanted || sentinel || pending || document.visibilityState !== 'visible') return;
   if (!wakeLockSupported()) return wakeState.set('nicht-unterstuetzt');
+  pending = true;
   try {
-    sentinel = await navigator.wakeLock.request('screen');
+    const lock = await navigator.wakeLock.request('screen');
+    // inzwischen wurde das Rezept geschlossen
+    if (!wanted) return void lock.release();
+    sentinel = lock;
     wakeState.set('an');
-    sentinel.addEventListener('release', () => {
+    lock.addEventListener('release', () => {
+      // beim Wechsel der Ansicht kann schon eine neue Sperre bestehen
+      if (sentinel !== lock) return;
       sentinel = null;
-      if (wanted) wakeState.set('aus');
+      wakeState.set('aus');
     });
   } catch {
-    wakeState.set('fehler');
+    if (wanted) wakeState.set('fehler');
+  } finally {
+    pending = false;
   }
 }
 
-const onVisibility = () => {
-  if (document.visibilityState === 'visible' && wanted && !sentinel) void acquire();
-};
+const retry = () => void acquire();
+/** Safari erlaubt die Sperre erst nach einer Berührung, deshalb auch beim Tippen neu versuchen. */
+const RETRY_EVENTS = ['visibilitychange', 'touchend', 'click'];
 
 export function keepScreenOn() {
   holders++;
@@ -45,7 +55,7 @@ export function keepScreenOn() {
     void Device.keepAwake({ on: true }).then(() => wanted && wakeState.set('an'), () => wakeState.set('fehler'));
     return;
   }
-  document.addEventListener('visibilitychange', onVisibility);
+  RETRY_EVENTS.forEach((e) => document.addEventListener(e, retry));
   void acquire();
 }
 
@@ -54,8 +64,17 @@ export function releaseScreen() {
   if (holders > 0) return;
   wanted = false;
   if (isAndroidApp) void Device.keepAwake({ on: false });
-  document.removeEventListener('visibilitychange', onVisibility);
-  void sentinel?.release();
+  RETRY_EVENTS.forEach((e) => document.removeEventListener(e, retry));
+  const lock = sentinel;
   sentinel = null;
+  void lock?.release();
   wakeState.set('aus');
+}
+
+/** Bildschirm anlassen, solange die Ansicht offen ist. */
+export function useScreenOn() {
+  useEffect(() => {
+    keepScreenOn();
+    return releaseScreen;
+  }, []);
 }
