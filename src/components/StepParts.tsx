@@ -1,11 +1,13 @@
 import type { Recipe, Step } from '../lib/schema';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { tokenizeContent } from '../lib/scale';
+import { markTerms, type GlossaryEntry } from '../lib/glossary';
 import { formatClock, formatDuration } from '../lib/duration';
 import { useStore } from '../lib/store';
 import { timers, now, start, restart, remove } from '../lib/timerStore';
 import { isExpired, remainingMs, timerSession } from '../lib/timers';
 
-/** Schritttext mit skalierten, antippbaren Zutaten. */
+/** Schritttext mit skalierten, antippbaren Zutaten und erklärten Kochbegriffen. */
 export function StepContent({ recipe, step, factor, onIngredient, class: cls = 'step-content' }: {
   recipe: Recipe;
   step: Step;
@@ -14,10 +16,23 @@ export function StepContent({ recipe, step, factor, onIngredient, class: cls = '
   class?: string;
 }) {
   const tokens = tokenizeContent(step.content, recipe.ingredients, factor);
+  const [entry, setEntry] = useState<GlossaryEntry | null>(null);
+  const pieces = markTerms(tokens.map((t) => (
+    t.kind === 'ingredient' ? { text: `${t.quantity} ${t.name}`, plain: false } : { text: t.text, plain: t.kind === 'text' }
+  )));
   return (
+    <>
     <p class={cls}>
       {tokens.map((t, i) => {
-        if (t.kind === 'text') return <span key={i}>{t.text}</span>;
+        if (t.kind === 'text') {
+          return (
+            <span key={i}>
+              {pieces[i].map((p, j) => (p.entry
+                ? <button key={j} type="button" class="term" aria-haspopup="dialog" onClick={() => setEntry(p.entry!)}>{p.text}</button>
+                : p.text))}
+            </span>
+          );
+        }
         if (t.kind === 'quantity') return <strong key={i} class="qty">{t.text}</strong>;
         if (t.missing) return <span key={i} class="ref-missing">{t.name}</span>;
         return (
@@ -28,6 +43,28 @@ export function StepContent({ recipe, step, factor, onIngredient, class: cls = '
         );
       })}
     </p>
+    {entry && <TermDialog entry={entry} onClose={() => setEntry(null)} />}
+    </>
+  );
+}
+
+/** Erklärung eines Kochbegriffs am unteren Rand. Schließt per ✕, Escape oder Tippen daneben. */
+function TermDialog({ entry, onClose }: { entry: GlossaryEntry; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => ref.current?.showModal(), []);
+  // Wischen und Pfeiltasten sollen im Kochmodus nicht den Schritt wechseln, solange die Erklärung offen ist
+  const stop = (e: Event) => e.stopPropagation();
+  return (
+    <dialog ref={ref} class="term-dialog" aria-label={entry.term} onClose={onClose} onKeyDown={stop} onPointerDown={stop} onPointerUp={stop}
+      onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close(); }}>
+      <div class="term-body">
+        <div class="sheet-head">
+          <h2>{entry.term}</h2>
+          <button type="button" class="icon-btn" onClick={() => ref.current?.close()} aria-label="Schließen">✕</button>
+        </div>
+        <p>{entry.text}</p>
+      </div>
+    </dialog>
   );
 }
 

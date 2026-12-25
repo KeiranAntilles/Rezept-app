@@ -52,6 +52,10 @@ Bei Hefeteig stellst du die **🌡 Raumtemperatur** ein (in der Rezeptansicht ü
 
 Die Liste ist nach Kategorien gruppiert (Kochen, Backen › Kuchen, Backen › Brot, Eis …). Die Knöpfe über der Liste filtern. Die Kategorie steht im Rezept (`category`, `subcategory`). Fehlt sie, rät die App aus Tags und Titel. Ändern geht in der Rezeptansicht mit einem Tipp auf 🏷.
 
+## Kochbegriffe
+
+Begriffe wie „andünsten“ oder „unterheben“ sind in den Schritten blau gepunktet unterstrichen. Ein Tipp darauf zeigt eine kurze Erklärung, auch im Kochmodus und ohne Internet. Die App erkennt die Begriffe selbst, am Rezept ändert sich nichts. Die Liste steht in `src/lib/glossary.ts`.
+
 ## Videos
 
 Zu jedem Schritt und zum ganzen Rezept kannst du Videos hinterlegen, etwa wie man Baguette formt. In YouTube auf **Teilen → Link kopieren** tippen, in der Rezeptansicht beim Schritt auf **＋ Video** und den Link einfügen. Name und Startzeit sind freiwillig, ✎ ändert oder entfernt ein Video.
