@@ -3,7 +3,7 @@ import type { Recipe } from '../lib/schema';
 import { useStore } from '../lib/store';
 import { progress, getProgress, updateProgress, goTo, setDone, nextOpenIndex, resetProgress, startSession, setSessionServings } from '../lib/progress';
 import { detectSwipe } from '../lib/swipe';
-import { keepScreenOn, releaseScreen, wakeState } from '../lib/wakeLock';
+import { useScreenOn, wakeState } from '../lib/wakeLock';
 import { saveServings, servingsVersion } from '../data/recipes';
 import { formatIngredientQuantity, scaleFactor } from '../lib/scale';
 import { formatDurationRange } from '../lib/duration';
@@ -43,10 +43,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
   const [finished, setFinished] = useState(false);
   const touch = useRef<{ x: number; y: number; t: number } | null>(null);
 
-  useEffect(() => {
-    keepScreenOn();
-    return () => releaseScreen();
-  }, []);
+  useScreenOn();
 
   // beim ersten Öffnen: Durchgang als laufend merken und zum ersten offenen Schritt springen
   useEffect(() => {
