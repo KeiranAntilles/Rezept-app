@@ -161,6 +161,11 @@ a { color: var(--accent); }
 .step-content { margin: 8px 0; font-size: 1.08rem; }
 .ing-ref { color: inherit; text-decoration: underline dotted var(--accent) 2px; text-underline-offset: 3px; }
 .ing-ref strong, .qty { color: var(--accent); }
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; text-decoration: underline dotted var(--active) 2px; text-underline-offset: 4px; }
+.term-dialog { width: min(640px, 100%); max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--surface); color: var(--text); }
+.term-dialog::backdrop { background: rgba(0,0,0,.5); }
+.term-body { padding: 12px 18px calc(24px + env(safe-area-inset-bottom)); font-size: 1.15rem; line-height: 1.5; }
+.term-body p { margin: 4px 0 0; }
 .ref-missing { color: var(--ring); }
 .step-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .step-timers { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
