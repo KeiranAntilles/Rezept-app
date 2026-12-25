@@ -1,6 +1,7 @@
 /**
  * Rezeptformat (Version 1). Ausführliche Beschreibung: docs/rezeptformat.md
  */
+import { normalizeVideos, type RecipeVideo } from './video';
 
 export type StepType = 'aktiv' | 'warten';
 
@@ -38,6 +39,8 @@ export interface Step {
    * auch wenn die App den Schritt sonst selbst als Gehzeit erkennen würde.
    */
   room_temp_ref?: number | false;
+  /** Videos zu diesem Schritt, z. B. wie man den Teig formt. */
+  videos?: RecipeVideo[];
   /** Nur zur Laufzeit: Angaben zur Anpassung an die Raumtemperatur (siehe lib/roomTemp.ts). */
   temp?: StepTempInfo;
 }
@@ -69,6 +72,8 @@ export interface Recipe {
   subcategory?: string;
   /** Herkunft des Rezepts. */
   source?: RecipeSource;
+  /** Videos zum ganzen Rezept. */
+  videos?: RecipeVideo[];
   ingredients: Ingredient[];
   steps: Step[];
   notes?: string[];
@@ -207,6 +212,7 @@ export function validateRecipe(input: unknown): ValidationResult {
       if (repeat !== undefined && !(Number.isInteger(repeat) && (repeat as number) >= 1))
         errors.push(`${where}: „repeat“ muss eine ganze Zahl ≥ 1 sein.`);
       const rt = raw.room_temp_ref;
+      const videos = normalizeVideos(raw.videos);
       if (rt !== undefined && rt !== null && rt !== false && !(typeof rt === 'number' && Number.isFinite(rt) && rt >= 0 && rt <= 50))
         errors.push(`${where}: „room_temp_ref“ muss eine Temperatur in °C (z. B. 22) oder false sein.`);
       steps.push({
@@ -218,6 +224,7 @@ export function validateRecipe(input: unknown): ValidationResult {
         ...(isPosNum(dmax) && isPosNum(dmin) && dmax > dmin ? { duration_max: dmax } : {}),
         ...(typeof repeat === 'number' && repeat > 1 ? { repeat } : {}),
         ...(rt === false ? { room_temp_ref: false as const } : typeof rt === 'number' && Number.isFinite(rt) ? { room_temp_ref: rt } : {}),
+        ...(videos ? { videos } : {}),
       });
     });
   }
@@ -231,6 +238,7 @@ export function validateRecipe(input: unknown): ValidationResult {
 
   const title = String(input.title).trim();
   const cat = normalizeCategory(input.category, input.subcategory);
+  const videos = normalizeVideos(input.videos);
   const recipe: Recipe = {
     schema_version: 1,
     id: isNonEmptyStr(input.id) ? slugify(input.id) : slugify(title),
@@ -242,6 +250,7 @@ export function validateRecipe(input: unknown): ValidationResult {
     ...(cat.category ? { category: cat.category } : {}),
     ...(cat.subcategory ? { subcategory: cat.subcategory } : {}),
     ...(normalizeSource(input.source) ? { source: normalizeSource(input.source) } : {}),
+    ...(videos ? { videos } : {}),
     ingredients,
     steps,
     ...(notes && notes.length ? { notes } : {}),

@@ -478,3 +478,13 @@ a { color: var(--accent); }
 .pane .cook-done { font-size: 1.1rem; padding: 6px; }
 .pane .sheet { max-height: 85%; font-size: 1.05rem; }
 @media (max-width: 599px) { .split-link { display: none; } }
+
+/* ---------- Videos ---------- */
+.videos { margin: 8px 0; }
+.video-row { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.video-btn { flex: 1 1 auto; overflow-wrap: anywhere; }
+.video-btn.big { min-height: 72px; font-size: 1.35rem; }
+.video-player { margin-top: 8px; }
+.video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); background: #000; }
+.video-extern { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+.video-form { margin-top: 8px; padding: 4px 12px 12px; border: 1px dashed var(--border); border-radius: var(--radius); }

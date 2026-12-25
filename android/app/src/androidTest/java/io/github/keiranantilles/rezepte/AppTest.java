@@ -144,6 +144,28 @@ public class AppTest {
         }
     }
 
+    /** YouTube spielt nur mit gültiger Absenderadresse ab (sonst Fehler 153), das zeigt sich erst im echten WebView. */
+    @Test
+    public void spieltVideoBeimSchritt() throws Exception {
+        wake();
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            waitFor("App geladen", () -> js(app, "!!document.querySelector('.brand')").equals("true"));
+            js(app, "location.hash = document.querySelector('a[href*=\"#/rezept/\"]').getAttribute('href')");
+            waitFor("Schritt", () -> js(app, "!!document.querySelector('.step .video-add')").equals("true"));
+            js(app, "document.querySelector('.step .video-add').click()");
+            waitFor("Linkfeld", () -> js(app, "!!document.querySelector('.video-form')").equals("true"));
+            js(app, "(() => { const i = document.querySelector('.video-form input'); i.value = 'https://youtu.be/M7lc1UVf-VE?t=5'; i.dispatchEvent(new Event('input', { bubbles: true })); })()");
+            Thread.sleep(500);
+            js(app, "document.querySelector('.video-form button[type=submit]').click()");
+            waitFor("Videoknopf", () -> js(app, "!!document.querySelector('.step .video-btn')").equals("true"));
+            js(app, "document.querySelector('.step .video-btn').click(); document.querySelector('.step .video-btn').scrollIntoView()");
+            waitFor("Player antwortet", () -> !js(app, "(document.querySelector('.video-player') || { dataset: { state: 'laden' } }).dataset.state").equals("\"laden\""));
+            Thread.sleep(5000);
+            screenshot("video");
+            assertEquals("\"bereit\"", js(app, "document.querySelector('.video-player').dataset.state"));
+        }
+    }
+
     /** Geteilter Text aus einer anderen App: einmal beim Start, einmal bei schon offener App. */
     @Test
     public void nimmtGeteiltenLinkAn() throws Exception {

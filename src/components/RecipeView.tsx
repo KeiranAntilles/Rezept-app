@@ -18,6 +18,7 @@ import { progress, getProgress, updateProgress, resetProgress, toggleDone } from
 import { CookButtons } from './Sessions';
 import { RoomTempControl } from './RoomTempControl';
 import { CategoryLine } from './CategoryEditor';
+import { Videos } from './Videos';
 
 export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; openPlanner?: boolean }) {
   const nav = usePaneNav();
@@ -46,6 +47,7 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {recipe.source && <SourceLine source={recipe.source} />}
       <CategoryLine recipeId={recipe.id} />
+      <Videos key={recipe.id} recipeId={recipe.id} videos={recipe.videos} editable />
       <CookButtons recipe={recipe} />
       {!nav.inPane && (
         <div class="step-actions">

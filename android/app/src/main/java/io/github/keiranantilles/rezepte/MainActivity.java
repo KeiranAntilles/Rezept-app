@@ -15,13 +15,16 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DevicePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        FullscreenVideo video = new FullscreenVideo(getBridge());
+        getBridge().getWebView().setWebChromeClient(video);
 
-        // Zurück-Taste: erst in der App zurückblättern, auf der ersten Seite in den Hintergrund.
+        // Zurück-Taste: erst das Vollbildvideo schließen, dann in der App zurückblättern, auf der ersten Seite in den Hintergrund.
         getOnBackPressedDispatcher().addCallback(
             this,
             new OnBackPressedCallback(true) {
                 @Override
                 public void handleOnBackPressed() {
+                    if (video.exit()) return;
                     WebView web = getBridge() == null ? null : getBridge().getWebView();
                     if (web != null && web.canGoBack()) web.goBack();
                     else moveTaskToBack(true);

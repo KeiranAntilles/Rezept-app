@@ -1,6 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { syncFolder, serializeRecipe, conflictStamp, type DriveApi, type LocalRecord, type LocalRepo, type RemoteFile } from './sync';
 import { validateRecipe, type Recipe } from './schema';
+import { forgetRemoteVersions } from '../data/recipes';
+import { MemoryRepo as DeviceRepo } from './recipeDb';
 
 /** Nachgebautes Drive: ein Ordner, Uhr wird von außen gestellt */
 class FakeDrive implements DriveApi {
@@ -255,5 +257,25 @@ describe('syncFolder', () => {
     const r = recipe('x');
     r.steps[0].temp = { ref: 22, room: 20, factor: 1.3 };
     expect(serializeRecipe(r)).not.toContain('temp');
+  });
+});
+
+describe('Videos nach dem App-Update', () => {
+  it('holt Felder nach, die eine ältere Fassung beim Laden weggelassen hat', async () => {
+    const videos = [{ url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE' }];
+    const full = validateRecipe({ title: 'Baguette', base_servings: 1, ingredients: [], videos, steps: [{ title: 'Formen', content: '' }] }).recipe!;
+    const drive = new FakeDrive();
+    const file = drive.put('baguette.json', serializeRecipe(full));
+    const { videos: _v, ...old } = full;
+    const db = new DeviceRepo();
+    const rec = { id: full.id, recipe: old, fileId: file, remoteModified: drive.files.get(file)!.modifiedTime, localModified: '2026-12-21T10:00:00Z', dirty: false };
+    await db.put(rec);
+    await db.put({ ...rec, id: 'offen', fileId: 'x', remoteModified: 'alt', dirty: true });
+    await forgetRemoteVersions(db);
+    expect((await db.get('offen'))?.remoteModified).toBe('alt');
+    await db.remove('offen');
+    await syncFolder(drive, db, 'F');
+    expect((await db.get(full.id))?.recipe.videos).toEqual(videos);
+    expect((await db.all()).length).toBe(1);
   });
 });
