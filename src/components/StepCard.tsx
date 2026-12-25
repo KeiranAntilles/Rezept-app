@@ -3,6 +3,7 @@ import { formatDurationRange } from '../lib/duration';
 import { StepContent, StepTimers } from './StepParts';
 import type { ScheduledStep } from '../lib/schedule';
 import { isNight } from '../lib/schedule';
+import { Videos } from './Videos';
 import { TempBadge } from './RoomTempControl';
 
 interface Props {
@@ -39,6 +40,7 @@ export function StepCard({ recipe, step, index, factor, slot, when, onExport, do
         <TempBadge step={step} />
       </div>
       <StepContent recipe={recipe} step={step} factor={factor} onIngredient={(id, from) => flashIngredient(id, from)} />
+      <Videos recipeId={recipe.id} stepId={step.id} videos={step.videos} editable />
       <StepTimers recipe={recipe} step={step} />
       <label class="done-row">
         <input type="checkbox" checked={done} onChange={onToggleDone} />

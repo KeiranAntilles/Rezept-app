@@ -11,6 +11,7 @@ import krapfen from './krapfen.json';
  */
 const LEGACY_KEY = 'rezept.local-recipes.v1';
 const MIGRATED_KEY = 'rezept.recipes-migrated.v1';
+const VIDEOS_KEY = 'rezept.videos-reload.v1';
 
 export const builtin: Recipe[] = [krapfen].map((r) => {
   const v = validateRecipe(r);
@@ -68,9 +69,21 @@ export function initRecipes(): Promise<void> {
       }
       if (opened.persistent) localStorage.setItem(MIGRATED_KEY, new Date().toISOString());
     }
+    if (!localStorage.getItem(VIDEOS_KEY)) {
+      await forgetRemoteVersions(repo);
+      localStorage.setItem(VIDEOS_KEY, new Date().toISOString());
+    }
     await refreshRecipes();
   })();
   return ready;
+}
+
+/**
+ * Ältere App-Fassungen kannten das Feld „videos“ nicht und haben es beim Abgleich weggelassen.
+ * Deshalb nach dem Update einmal alles neu aus Drive laden. Offene lokale Änderungen bleiben unberührt.
+ */
+export async function forgetRemoteVersions(db: LocalRepo) {
+  for (const r of await db.all()) if (r.fileId && !r.dirty && !r.deleted) await db.put({ ...r, remoteModified: undefined });
 }
 
 export async function getRepo(): Promise<LocalRepo> {

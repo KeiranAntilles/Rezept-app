@@ -52,6 +52,14 @@ Bei Hefeteig stellst du die **🌡 Raumtemperatur** ein (in der Rezeptansicht ü
 
 Die Liste ist nach Kategorien gruppiert (Kochen, Backen › Kuchen, Backen › Brot, Eis …). Die Knöpfe über der Liste filtern. Die Kategorie steht im Rezept (`category`, `subcategory`). Fehlt sie, rät die App aus Tags und Titel. Ändern geht in der Rezeptansicht mit einem Tipp auf 🏷.
 
+## Videos
+
+Zu jedem Schritt und zum ganzen Rezept kannst du Videos hinterlegen, etwa wie man Baguette formt. In YouTube auf **Teilen → Link kopieren** tippen, in der Rezeptansicht beim Schritt auf **＋ Video** und den Link einfügen. Name und Startzeit sind freiwillig, ✎ ändert oder entfernt ein Video.
+
+- Das Video lädt erst nach dem Tipp auf ▶ und braucht Internet. Im Kochmodus steht der Knopf beim jeweiligen Schritt.
+- Manche Videos erlauben das Abspielen nur bei YouTube selbst. Dafür gibt es **In YouTube öffnen**.
+- Die Links stehen im Rezept und kommen über Google Drive auf alle Geräte. App-Fassungen vor 1.0.6 kennen Videos nicht und entfernen sie, wenn du ein Rezept dort änderst. Deshalb die Android-App zuerst aktualisieren.
+
 ## Rezepte per Link übernehmen (Android-App)
 
 In der Android-App auf **＋** tippen, den Link einer Rezeptseite einfügen und **Rezept auslesen** wählen. Die App liest die Rezeptdaten, die viele Seiten für Suchmaschinen hinterlegen (schema.org/Recipe). Vor dem Speichern erscheint alles zum Prüfen und Ändern: Zutaten, Schritte, Zeiten und Kategorie.

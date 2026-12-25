@@ -12,6 +12,7 @@ import { usePaneNav } from '../lib/paneNav';
 import { StepContent, StepTimers } from './StepParts';
 import { useSchedule } from './SchedulePlanner';
 import { SessionSwitcher, sessionServings, sessionTitle } from './Sessions';
+import { Videos } from './Videos';
 import { RoomTempControl, TempBadge } from './RoomTempControl';
 
 export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recipe; session?: string; n?: number }) {
@@ -150,6 +151,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
         </div>
         <h1 class="cook-title">{step.title}</h1>
         <StepContent recipe={recipe} step={step} factor={factor} onIngredient={(id) => setSheet(id)} class="cook-content" />
+        <Videos key={step.id} recipeId={recipe.id} stepId={step.id} videos={step.videos} big />
         {step.temp && <RoomTempControl recipe={recipe} compact />}
         <StepTimers recipe={recipe} step={step} big session={session} sessionTitle={title} />
         {isDone && <button class="link-btn" onClick={undo}>Haken entfernen</button>}

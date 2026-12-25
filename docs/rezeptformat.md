@@ -23,6 +23,7 @@ Jedes Rezept ist **eine JSON-Datei**. In Google Drive liegt jede Datei einzeln i
     "page": "112",                     //   Bücher: Seite
     "note": "Zucker reduziert"         //   optional, eigene Abwandlungen
   },
+  "videos": ["https://youtu.be/…"],     // optional: Videos zum ganzen Rezept
   "ingredients": [ … ],
   "steps": [ … ],
   "notes": ["Tipp 1", "Tipp 2"]        // optional, Liste von Texten (ein einzelner Text geht auch)
@@ -65,6 +66,20 @@ Gerundet wird beim Umrechnen so: g und ml ab 10 auf ganze Zahlen, darunter auf e
 | `duration_max` | nein | Obere Grenze in **Sekunden**, nur bei Spannen (z. B. Gare 75–90 Min.). |
 | `repeat` | nein | Wie oft der Schritt hintereinander gemacht wird (z. B. `3` Ladungen frittieren). Der Zeitplan rechnet die Dauer mal `repeat`. |
 | `room_temp_ref` | nein | Gehzeit hängt von der Raumtemperatur ab: Temperatur in °C, für die die Dauer gilt, z. B. `22`. `false` = nie anpassen. |
+| `videos` | nein | Videos zu diesem Schritt (siehe unten). |
+
+#### Videos (`videos`)
+
+Geht am Schritt und am ganzen Rezept. Liste aus Links oder Objekten:
+
+```jsonc
+"videos": [
+  "https://youtu.be/…",
+  { "url": "https://www.youtube.com/watch?v=…", "title": "Baguette formen", "start": 90 }   // start in Sekunden oder "1:30"
+]
+```
+
+YouTube-Videos laufen direkt in der App, Links zu anderen Seiten öffnen sich im Browser. Einträge ohne gültigen Link lässt die App weg.
 
 #### Gehzeit und Raumtemperatur
 
@@ -110,7 +125,7 @@ Schema:
     { "id": "0001", "name": "…", "amount": Zahl oder null, "unit": "g" | "ml" | "l" | "EL" | "TL" | "Päckchen" | "Prise" | "" , "note": "optional", "scalable": true, "group": "optional" }
   ],
   "steps": [
-    { "id": "s1", "title": "kurz", "content": "Text mit {0001}-Platzhaltern", "type": "aktiv" | "warten", "duration_min": Sekunden, "duration_max": Sekunden (nur bei Spannen), "repeat": Zahl (nur wenn > 1), "room_temp_ref": Zahl (nur bei Gehzeiten bei Raumtemperatur) }
+    { "id": "s1", "title": "kurz", "content": "Text mit {0001}-Platzhaltern", "type": "aktiv" | "warten", "duration_min": Sekunden, "duration_max": Sekunden (nur bei Spannen), "repeat": Zahl (nur wenn > 1), "room_temp_ref": Zahl (nur bei Gehzeiten bei Raumtemperatur), "videos": [{ "url": "https://…", "title": "kurz", "start": Sekunden }] (nur wenn vorhanden) }
   ],
   "notes": ["…"]
 }
@@ -127,6 +142,7 @@ Regeln:
 - Wiederholte Arbeitsgänge (z. B. in Ladungen backen) als ein Schritt mit "repeat".
 - Frittieröl und andere Mengen, die nicht von der Portionszahl abhängen: "scalable": false.
 - Tipps und Hinweise in "notes".
+- "videos" nur mit Links füllen, die ich dir gegeben habe oder die in der Quelle stehen. Beim passenden Schritt eintragen, Videos zum ganzen Rezept auf oberster Ebene. Keine Links erfinden.
 - "source" immer ausfüllen, wenn die Herkunft bekannt ist. Bei einem Webrezept den vollständigen Link der Seite in "url" übernehmen (auch wenn ich nur den Link geschickt habe). Bei einem Buch Titel, Autor, ISBN und Seite, soweit bekannt. Wenn ich das Rezept abgewandelt habe oder du etwas angepasst hast, das kurz in "source.note" vermerken. Ist die Quelle unbekannt, "source" weglassen und nichts erfinden.
 
 Rezept:
