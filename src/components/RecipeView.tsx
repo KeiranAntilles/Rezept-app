@@ -18,6 +18,7 @@ import { progress, getProgress, updateProgress, resetProgress, toggleDone } from
 import { CookButtons } from './Sessions';
 import { RoomTempControl } from './RoomTempControl';
 import { CategoryLine } from './CategoryEditor';
+import { ProgressSyncHint } from './SyncStatus';
 import { Videos } from './Videos';
 import { useScreenOn } from '../lib/wakeLock';
 
@@ -46,6 +47,7 @@ export function RecipeView({ recipe, openPlanner = false }: { recipe: Recipe; op
   return (
     <article class="recipe">
       <h1>{recipe.title}</h1>
+      <ProgressSyncHint />
       {recipe.description && <p class="lead">{recipe.description}</p>}
       {recipe.source && <SourceLine source={recipe.source} />}
       <CategoryLine recipeId={recipe.id} />

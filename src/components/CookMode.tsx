@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Recipe } from '../lib/schema';
 import { useStore } from '../lib/store';
-import { progress, getProgress, updateProgress, goTo, setDone, nextOpenIndex, resetProgress, startSession, setSessionServings } from '../lib/progress';
+import { progress, getProgress, updateProgress, goTo, jumpTo, setDone, nextOpenIndex, resetProgress, startSession, setSessionServings } from '../lib/progress';
 import { detectSwipe } from '../lib/swipe';
 import { useScreenOn, wakeState } from '../lib/wakeLock';
 import { saveServings, servingsVersion } from '../data/recipes';
@@ -12,6 +12,7 @@ import { usePaneNav } from '../lib/paneNav';
 import { StepContent, StepTimers } from './StepParts';
 import { useSchedule } from './SchedulePlanner';
 import { SessionSwitcher, sessionServings, sessionTitle } from './Sessions';
+import { ProgressSyncHint } from './SyncStatus';
 import { Videos } from './Videos';
 import { RoomTempControl, TempBadge } from './RoomTempControl';
 
@@ -50,7 +51,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
     startSession(session, stepIds);
     const p = getProgress(session, stepIds);
     if (p.done.includes(stepIds[p.current])) {
-      updateProgress(session, stepIds, (q) => goTo(q, nextOpenIndex(stepIds, q.done, q.current), stepIds.length, Date.now()));
+      updateProgress(session, stepIds, (q) => jumpTo(q, nextOpenIndex(stepIds, q.done, q.current)));
     }
   }, [session]);
 
@@ -125,6 +126,7 @@ export function CookMode({ recipe, session = recipe.id, n = 1 }: { recipe: Recip
       </header>
 
       {!nav.inPane && <SessionSwitcher current={session} />}
+      <ProgressSyncHint />
 
       <nav class="cook-dots" aria-label="Schritte">
         {recipe.steps.map((s, i) => (

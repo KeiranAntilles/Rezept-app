@@ -2,6 +2,7 @@
  * Schlanker Zugriff auf die Google-Drive-REST-API (v3) mit einem Zugriffstoken.
  * Freigegebene Ordner und geteilte Ablagen werden mit unterstützt.
  */
+import type { ProgressApi, ProgressFile } from './progressSync';
 import type { DriveApi, RemoteFile } from './sync';
 
 const API = 'https://www.googleapis.com/drive/v3';
@@ -9,6 +10,10 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const FILE_FIELDS = 'id,name,modifiedTime';
 const ALL = 'supportsAllDrives=true';
+/** Kennzeichen der Fortschrittsdatei; so wird sie auch nach Umbenennen oder Verschieben gefunden */
+const PROGRESS_KEY = 'rezepteApp';
+const PROGRESS_VALUE = 'kochfortschritt';
+export const PROGRESS_FILE_NAME = 'Rezepte-App Kochfortschritt.json';
 
 export class DriveAuthError extends Error {}
 export class DriveNotFoundError extends Error {}
@@ -77,9 +82,9 @@ export class DriveClient implements DriveApi {
     return (await this.call(`${API}/files/${encodeURIComponent(fileId)}?alt=media&${ALL}`)).text();
   }
 
-  async create(folderId: string, name: string, content: string): Promise<RemoteFile> {
+  async create(folderId: string, name: string, content: string, properties?: Record<string, string>): Promise<RemoteFile> {
     const boundary = 'rezept' + Math.random().toString(36).slice(2);
-    const meta = { name, parents: [folderId], mimeType: 'application/json' };
+    const meta = { name, parents: [folderId], mimeType: 'application/json', properties };
     const body =
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${content}\r\n--${boundary}--`;
@@ -106,6 +111,32 @@ export class DriveClient implements DriveApi {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trashed: true }),
     });
+  }
+
+  // ---- Kochfortschritt (eine Datei je Google-Konto, außerhalb des evtl. geteilten Rezeptordners) ----
+
+  progressApi(): ProgressApi {
+    const fields = 'id,createdTime,modifiedTime,trashed';
+    return {
+      find: () =>
+        this.query<ProgressFile>(
+          `properties has { key='${PROGRESS_KEY}' and value='${PROGRESS_VALUE}' } and trashed = false and 'me' in owners`,
+          fields,
+        ),
+      info: async (id) => {
+        try {
+          const f: ProgressFile = await (await this.call(`${API}/files/${encodeURIComponent(id)}?fields=${fields}`)).json();
+          return f.trashed ? undefined : f;
+        } catch (e) {
+          if (e instanceof DriveNotFoundError) return undefined;
+          throw e;
+        }
+      },
+      download: (id) => this.download(id),
+      create: (content) => this.create('root', PROGRESS_FILE_NAME, content, { [PROGRESS_KEY]: PROGRESS_VALUE }),
+      update: (id, content) => this.update(id, content),
+      trash: (id) => this.trash(id),
+    };
   }
 
   // ---- Ordner ----

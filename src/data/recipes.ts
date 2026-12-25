@@ -1,3 +1,4 @@
+import type { ServingsMap } from '../lib/progressSync';
 import { createStore } from '../lib/store';
 import { validateRecipe, type Recipe } from '../lib/schema';
 import { openRepo, MemoryRepo } from '../lib/recipeDb';
@@ -119,8 +120,18 @@ export async function deleteRecipe(id: string) {
   await changed();
 }
 
-// ---- Portionen pro Rezept (nur lokal) ----
+// ---- Portionen pro Rezept (Abgleich zwischen eigenen Geräten: lib/progressSync.ts) ----
 const SERVINGS_KEY = 'rezept.servings.v1';
+/** Wann die Portionszahl je Rezept zuletzt geändert wurde */
+const SERVINGS_AT_KEY = 'rezept.servings-at.v1';
+
+function readNumbers(key: string): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+}
 /** Zählt bei jeder Änderung hoch, damit alle offenen Ansichten eines Rezepts neu rechnen */
 export const servingsVersion = createStore(0);
 export function loadServings(recipe: Recipe): number {
@@ -134,9 +145,36 @@ export function loadServings(recipe: Recipe): number {
 }
 export function saveServings(recipeId: string, servings: number) {
   try {
-    const map = JSON.parse(localStorage.getItem(SERVINGS_KEY) ?? '{}');
+    const map = readNumbers(SERVINGS_KEY);
+    const at = readNumbers(SERVINGS_AT_KEY);
     map[recipeId] = servings;
+    at[recipeId] = Math.max(Date.now(), (at[recipeId] ?? 0) + 1);
     localStorage.setItem(SERVINGS_KEY, JSON.stringify(map));
+    localStorage.setItem(SERVINGS_AT_KEY, JSON.stringify(at));
+    servingsVersion.set((v) => v + 1);
+  } catch {
+    /* ignorieren */
+  }
+}
+
+/** Portionszahlen samt Zeitpunkt. Ältere ohne Zeitpunkt bleiben auf dem Gerät, bis sie geändert werden. */
+export function servingsWithTime(): ServingsMap {
+  const map = readNumbers(SERVINGS_KEY);
+  const out: ServingsMap = {};
+  for (const [id, t] of Object.entries(readNumbers(SERVINGS_AT_KEY))) if (map[id] > 0) out[id] = { v: map[id], t };
+  return out;
+}
+/** Abgeglichene Portionszahlen übernehmen */
+export function applyServings(next: ServingsMap) {
+  try {
+    const map = readNumbers(SERVINGS_KEY);
+    const at = readNumbers(SERVINGS_AT_KEY);
+    for (const [id, s] of Object.entries(next)) {
+      map[id] = s.v;
+      at[id] = s.t;
+    }
+    localStorage.setItem(SERVINGS_KEY, JSON.stringify(map));
+    localStorage.setItem(SERVINGS_AT_KEY, JSON.stringify(at));
     servingsVersion.set((v) => v + 1);
   } catch {
     /* ignorieren */
